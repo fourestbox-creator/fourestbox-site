@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fourestbox · What we believe, five directions</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face { font-family: Lufga; src: url(fonts/Lufga-Light.otf) format("opentype"); font-weight: 300; }
+@font-face { font-family: Lufga; src: url(fonts/Lufga-Regular.otf) format("opentype"); font-weight: 400; }
+@font-face { font-family: Lufga; src: url(fonts/Lufga-Medium.otf) format("opentype"); font-weight: 500; }
+@font-face { font-family: Hijrnotes; src: url(fonts/Hijrnotes.ttf) format("truetype"); }
+:root { --bg:#0f100e; --panel:#191a17; --line:#2f302d; --fg:#f6f4ee; --muted:#b5b4af; --accent:#efd9a6; --gutter:clamp(24px,4vw,80px); --max:1760px; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--fg); font: 400 16px/1.5 Lufga, "Google Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; }
+em { font-style: normal; color: var(--accent); }
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+
+/* board chrome: the label above each direction */
+.label { display: grid; grid-template-columns: 80px 1fr minmax(0, 520px); gap: 24px; align-items: baseline; padding: 120px 0 48px; border-top: 1px solid var(--line); }
+.label .n { color: var(--accent); font-size: 14px; }
+.label h2 { font: 500 clamp(28px, 3vw, 44px)/1.05 Lufga; letter-spacing: -.02em; }
+.label p { color: var(--muted); font-size: 15px; }
+.label p b { color: var(--fg); font-weight: 500; }
+.intro { padding: 96px 0 24px; }
+.intro h1 { font: 500 clamp(44px, 6vw, 96px)/.95 Lufga; letter-spacing: -.04em; max-width: 14ch; }
+.intro p { color: var(--muted); max-width: 60ch; margin-top: 24px; }
+
+/* A · INDEX: a typographic list, a photo follows the cursor */
+.index { list-style: none; counter-reset: b; }
+.index li { position: relative; display: grid; grid-template-columns: 80px 1fr 320px; gap: 24px; align-items: baseline; padding: 28px 0; border-top: 1px solid var(--line); cursor: default; transition: color .3s; }
+.index li:last-child { border-bottom: 1px solid var(--line); }
+.index .k { font-size: 14px; color: var(--muted); }
+.index h3 { font: 400 clamp(36px, 5.2vw, 88px)/1 Lufga; letter-spacing: -.035em; transition: transform .5s cubic-bezier(.2,.7,.2,1), color .3s; }
+.index p { color: var(--muted); font-size: 15px; opacity: 0; transform: translateY(6px); transition: .4s; }
+.index:hover li { color: var(--sumi, #494946); }
+.index li:hover { color: var(--fg); }
+.index li:hover h3 { transform: translateX(24px); }
+.index li:hover p { opacity: 1; transform: none; }
+.index li:hover .k { color: var(--accent); }
+.cursor-img { position: fixed; left: 0; top: 0; width: 300px; aspect-ratio: 4/5; border-radius: 12px; overflow: hidden; pointer-events: none; opacity: 0; transform: translate(-50%, -50%) scale(.9); transition: opacity .3s, transform .3s; z-index: 5; }
+.cursor-img.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.cursor-img img { width: 100%; height: 100%; object-fit: cover; }
+
+/* B · HERBARIUM: specimen sheets on paper, with handwritten notes */
+.herb { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.sheet { background: #ebe7dc; color: #1d1e1a; border-radius: 4px; padding: 20px 20px 24px; display: flex; flex-direction: column; gap: 16px; aspect-ratio: 3/4.2; position: relative; box-shadow: 0 1px 0 rgba(0,0,0,.1); transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+.sheet:nth-child(odd) { transform: rotate(-.6deg); }
+.sheet:nth-child(even) { transform: rotate(.5deg) translateY(24px); }
+.sheet:hover { transform: rotate(0) translateY(-8px); }
+.sheet .plate { flex: 1; min-height: 0; border-radius: 2px; overflow: hidden; background: #d9d4c6; display: grid; place-items: center; }
+.sheet .plate img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.85); }
+.sheet .plate .glyph { font: 500 64px/1 Lufga; letter-spacing: -.04em; color: #1d1e1a; }
+.sheet .tag { display: flex; justify-content: space-between; font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: #6b6a62; border-top: 1px solid #c9c4b6; padding-top: 10px; }
+.sheet h3 { font: 500 22px/1.15 Lufga; letter-spacing: -.01em; }
+.sheet .hand { font: 26px/1 Hijrnotes, cursive; color: #8a6a2a; position: absolute; right: 18px; top: 18px; transform: rotate(-6deg); background: rgba(235,231,220,.85); padding: 2px 8px; border-radius: 2px; z-index: 1; }
+
+/* C · GALLERY WALL: sticky picture, statements scroll past like wall text */
+.wall { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(32px, 6vw, 120px); }
+.wall .stage { position: sticky; top: 8vh; height: 84vh; border-radius: 20px; overflow: hidden; background: var(--panel); }
+.wall .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity .9s, transform 1.6s cubic-bezier(.2,.7,.2,1); }
+.wall .stage img.on { opacity: 1; transform: none; }
+.wall .stage .count { position: absolute; left: 28px; bottom: 24px; font: 500 120px/1 Lufga; letter-spacing: -.05em; color: var(--fg); mix-blend-mode: difference; }
+.wall .texts { padding: 20vh 0 30vh; }
+.wall .t { min-height: 62vh; display: flex; flex-direction: column; justify-content: center; opacity: .18; transition: opacity .6s; }
+.wall .t.on { opacity: 1; }
+.wall .t small { color: var(--accent); font-size: 14px; }
+.wall .t h3 { font: 400 clamp(40px, 4.4vw, 72px)/1.02 Lufga; letter-spacing: -.03em; margin: 16px 0 20px; }
+.wall .t p { color: var(--muted); font-size: 18px; max-width: 40ch; }
+.wall .t .placard { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); max-width: 40ch; }
+
+/* D · WE BELIEVE: one sentence; "We believe" holds still, the rest tucks in word by word every 5 s */
+.believe { --say: clamp(40px, 4.4vw, 80px); min-height: 100vh; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; align-items: center; align-content: center; row-gap: 48px; padding-top: 80px; padding-bottom: 80px; }
+.b-text { grid-column: 1 / 7; }
+.b-lines { display: grid; position: relative; }
+.b-line, .b-we { grid-area: 1 / 1; }
+/* the fixed phrase sits exactly where each line's invisible copy of it sits, so the sentence reads as one */
+.b-we, .b-say { font: 400 var(--say)/1.05 Lufga; letter-spacing: -.035em; }
+.b-we { color: var(--accent); z-index: 1; pointer-events: none; }
+.b-ph { visibility: hidden; }
+.b-say { color: var(--fg); max-width: 15ch; }
+.b-say .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.b-say .w > span { display: inline-block; transform: translateY(105%); transition: transform .6s cubic-bezier(.22,1,.36,1); transition-delay: calc(var(--d) * 45ms); }
+.b-line.on .w > span { transform: none; transition-delay: calc(250ms + var(--d) * 45ms); }
+.b-line.past .w > span { transform: translateY(-105%); transition-delay: calc(var(--d) * 25ms); }
+.b-sub { color: var(--muted); font-size: 18px; max-width: 40ch; margin-top: 28px; opacity: 0; transition: opacity .5s; }
+.b-line.on .b-sub { opacity: 1; transition-delay: .6s; }
+.b-strong { color: var(--fg); }
+.b-strong b { font-weight: 500; color: var(--accent); }
+.b-pics { grid-column: 8 / 13; position: relative; aspect-ratio: 4/5; max-height: 76vh; border-radius: 20px; overflow: hidden; background: var(--panel); }
+.b-pic { position: absolute; inset: 0; opacity: 0; transition: opacity .9s; }
+.b-pic.on { opacity: 1; }
+.b-pic img { width: 100%; height: 100%; object-fit: cover; scale: 1.08; transition: scale 5s linear; }
+.b-pic.on img { scale: 1; }
+.b-nda img { filter: blur(36px) brightness(.45) saturate(.6); scale: 1.3 !important; }
+.b-nda span { position: absolute; left: 50%; top: 50%; translate: -50% -50%; white-space: nowrap; padding: 12px 22px; border: 1px solid rgba(246,244,238,.35); border-radius: 999px; font-size: 14px; color: var(--fg); background: rgba(15,16,14,.35); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.b-foot { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; align-items: center; font-size: 14px; color: var(--muted); }
+.b-count { grid-column: 1 / 3; }
+.b-ticks { grid-column: 3 / 7; display: flex; gap: 6px; }
+.b-ticks button { flex: 1; height: 24px; border: 0; padding: 0; background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat; cursor: pointer; position: relative; }
+.b-ticks button::after { content: ""; position: absolute; left: 0; top: 50%; height: 1px; width: 0; background: var(--accent); }
+.b-ticks button.done::after { width: 100%; }
+.b-ticks button.on::after { animation: fill 5s linear forwards; }
+.believe.paused .b-ticks button.on::after { animation-play-state: paused; }
+@keyframes fill { to { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .b-say .w > span { transition: none !important; } .b-pic img { transition: none; } }
+
+/* E · ROOTS: one horizontal growth line; beliefs hang off it like specimens on a branch */
+.roots { position: relative; overflow-x: auto; scrollbar-width: none; padding-bottom: 32px; cursor: grab; }
+.roots::-webkit-scrollbar { display: none; }
+.roots .track { display: flex; gap: 0; width: max-content; position: relative; padding-top: 40px; }
+.roots .track::before { content: ""; position: absolute; left: 0; right: 0; top: 40px; height: 1px; background: var(--line); }
+.node { width: 360px; padding: 0 32px 0 0; position: relative; }
+.node::before { content: ""; position: absolute; left: 0; top: -5px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+.node .stem { width: 1px; background: var(--line); margin-left: 4px; }
+.node:nth-child(odd) .stem { height: 48px; }
+.node:nth-child(even) .stem { height: 160px; }
+.node .yr { position: absolute; top: -32px; left: 0; font-size: 13px; color: var(--muted); }
+.node .pic { border-radius: 16px; overflow: hidden; aspect-ratio: 4/3; background: var(--panel); margin-bottom: 20px; display: grid; place-items: center; }
+.node .pic img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s; }
+.node:hover .pic img { transform: scale(1.05); }
+.node .pic .glyph { font: 500 72px/1 Lufga; letter-spacing: -.04em; color: var(--accent); }
+.node h3 { font: 500 26px/1.1 Lufga; letter-spacing: -.015em; }
+.node p { color: var(--muted); font-size: 15px; margin-top: 8px; max-width: 30ch; }
+
+.verdict { padding: 120px 0; border-top: 1px solid var(--line); margin-top: 120px; display: grid; grid-template-columns: 80px 1fr; gap: 24px; }
+.verdict ol { list-style: none; display: grid; gap: 12px; color: var(--muted); max-width: 72ch; }
+.verdict b { color: var(--fg); font-weight: 500; }
+
+@media (max-width: 900px) {
+  .label { grid-template-columns: 1fr; gap: 8px; padding-top: 80px; }
+  .index li { grid-template-columns: 40px 1fr; } .index p { grid-column: 2; opacity: 1; transform: none; }
+  .cursor-img { display: none; }
+  .herb { grid-template-columns: 1fr 1fr; }
+  .wall { grid-template-columns: 1fr; } .wall .stage { position: relative; top: 0; height: 60vh; } .wall .t { min-height: auto; padding: 48px 0; opacity: 1; }
+  .node { width: 280px; }
+  .b-text, .b-pics, .b-foot, .b-ticks { grid-column: 1 / -1; }
+  .believe { --say: 34px; row-gap: 28px; min-height: 0; } .b-pics { aspect-ratio: 4/3; } .b-sub { font-size: 16px; margin-top: 16px; } .b-count { display: none; }
+  .verdict { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="wrap intro">
+  <h1>What we <em>believe,</em> five ways.</h1>
+  <p>Five directions for the beliefs section on the studio page. Each is live: hover, scroll, drag. Same eight beliefs, same photos, same tokens. Pick one, or take pieces from two.</p>
+</header>
+
+<!-- ===================== A ===================== -->
+<section class="wrap">
+  <div class="label"><span class="n">A</span><h2>The Index</h2>
+    <p><b>Feels like:</b> an artist's catalogue raisonné. Giant type, nothing else. A photograph follows your cursor across each line. <b>Why it works:</b> the copy is short and confident, so it can carry the whole section on type alone.</p></div>
+  <ul class="index" id="index">
+    <li data-img="img/s06.webp"><span class="k">01</span><h3>One forest, twelve scales.</h3><p>From a tabletop to a whole estate.</p></li>
+    <li data-img="img/50.webp"><span class="k">02</span><h3>Every leaf is real.</h3><p>Nothing plastic, nothing preserved.</p></li>
+    <li data-img="img/16.webp"><span class="k">03</span><h3>Made by hand.</h3><p>Moss tied on strand by strand.</p></li>
+    <li data-img="img/36.webp"><span class="k">04</span><h3>Technology, out of sight.</h3><p>Light follows the day. Mist falls on time.</p></li>
+    <li data-img="img/20.webp"><span class="k">05</span><h3>Few, on purpose.</h3><p>A limited number of commissions a year.</p></li>
+    <li data-img="img/41.webp"><span class="k">06</span><h3>Under NDA.</h3><p>Never your name, city or home.</p></li>
+    <li data-img="img/44.webp"><span class="k">07</span><h3>Built for Indian weather.</h3><p>Heat, monsoon, power cuts, hard water.</p></li>
+    <li data-img="img/15.webp"><span class="k">08</span><h3>We stay.</h3><p>Handover is the middle, not the end.</p></li>
+  </ul>
+  <div class="cursor-img" id="cimg"><img alt=""></div>
+</section>
+
+<!-- ===================== B ===================== -->
+<section class="wrap">
+  <div class="label"><span class="n">B</span><h2>The Herbarium</h2>
+    <p><b>Feels like:</b> a botanist's specimen archive. Each belief is a pressed sheet on warm paper, with a catalogue tag and a handwritten note in Hijrnotes. <b>Why it works:</b> the only light surface on a dark site, so the section reads as "the studio's own hand".</p></div>
+  <div class="herb">
+    <article class="sheet"><span class="hand">all of it</span><div class="plate"><img src="img/s06.webp" alt=""></div><h3>One forest, twelve scales.</h3><div class="tag"><span>Fb · 01</span><span>Scale</span></div></article>
+    <article class="sheet"><span class="hand">alive</span><div class="plate"><img src="img/50.webp" alt=""></div><h3>Every leaf is real.</h3><div class="tag"><span>Fb · 02</span><span>Material</span></div></article>
+    <article class="sheet"><span class="hand">by hand</span><div class="plate"><img src="img/16.webp" alt=""></div><h3>Made by hand, one at a time.</h3><div class="tag"><span>Fb · 03</span><span>Craft</span></div></article>
+    <article class="sheet"><span class="hand">quiet</span><div class="plate"><img src="img/36.webp" alt=""></div><h3>Technology stays out of sight.</h3><div class="tag"><span>Fb · 04</span><span>Systems</span></div></article>
+    <article class="sheet"><div class="plate"><span class="glyph">Few.</span></div><h3>A limited number of commissions a year.</h3><div class="tag"><span>Fb · 05</span><span>Studio</span></div></article>
+    <article class="sheet"><div class="plate"><span class="glyph">NDA</span></div><h3>Never your name, city or home.</h3><div class="tag"><span>Fb · 06</span><span>Privacy</span></div></article>
+    <article class="sheet"><span class="hand">monsoon-proof</span><div class="plate"><img src="img/44.webp" alt=""></div><h3>Built for Indian weather.</h3><div class="tag"><span>Fb · 07</span><span>Climate</span></div></article>
+    <article class="sheet"><span class="hand">we stay</span><div class="plate"><img src="img/15.webp" alt=""></div><h3>Handover is the middle, not the end.</h3><div class="tag"><span>Fb · 08</span><span>Care</span></div></article>
+  </div>
+</section>
+
+<!-- ===================== C ===================== -->
+<section class="wrap">
+  <div class="label"><span class="n">C</span><h2>The Gallery Wall</h2>
+    <p><b>Feels like:</b> walking a museum room. One large picture stays pinned while statements scroll past like wall text, each with a small placard. <b>Why it works:</b> slows the visitor down; one idea at a time, at full size.</p></div>
+  <div class="wall" id="wall">
+    <div class="stage">
+      <img src="img/s06.webp" alt="" class="on"><img src="img/50.webp" alt=""><img src="img/16.webp" alt=""><img src="img/36.webp" alt="">
+      <img src="img/20.webp" alt=""><img src="img/41.webp" alt=""><img src="img/44.webp" alt=""><img src="img/15.webp" alt="">
+      <span class="count" id="count">01</span>
+    </div>
+    <div class="texts">
+      <div class="t on"><small>01 / Scale</small><h3>One forest, <em>twelve scales.</em></h3><p>From a tabletop to a whole estate.</p><div class="placard">Same hand, same species list, same care, at every size.</div></div>
+      <div class="t"><small>02 / Material</small><h3>Every leaf <em>is real.</em></h3><p>Nothing plastic, nothing preserved.</p><div class="placard">Live moss, ferns, bromeliads and wood, chosen for your light.</div></div>
+      <div class="t"><small>03 / Craft</small><h3>Made by hand, <em>one at a time.</em></h3><p>Moss tied on strand by strand.</p><div class="placard">No kits, no moulds, no two alike.</div></div>
+      <div class="t"><small>04 / Systems</small><h3>Technology stays <em>out of sight.</em></h3><p>Light follows the day. Mist falls on time.</p><div class="placard">You only see the forest.</div></div>
+      <div class="t"><small>05 / Studio</small><h3><em>Few.</em></h3><p>A limited number of commissions a year, on purpose.</p></div>
+      <div class="t"><small>06 / Privacy</small><h3><em>NDA</em> first.</h3><p>Before any detail is shared. Never your name, city or home.</p></div>
+      <div class="t"><small>07 / Climate</small><h3>Built for <em>Indian weather.</em></h3><p>Heat above 30°C, monsoon, power cuts, hard water. Engineer sign-off.</p></div>
+      <div class="t"><small>08 / Care</small><h3>We <em>stay.</em></h3><p>Handover is the middle, not the end.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== D ===================== -->
+<section class="wrap">
+  <div class="label"><span class="n">D</span><h2>We believe</h2>
+    <p><b>From the research:</b> Le Labo&rsquo;s voice (every line an opinion, none a feature) with Blandina&rsquo;s pacing (one statement per screen). <b>How it works:</b> one sentence at one size. &ldquo;We believe&rdquo; holds still in its own colour; the rest of the sentence tucks in word by word and changes every 5 seconds, with its photograph beside it. Hover to pause; the ticks jump to a line.</p></div>
+</section>
+<section class="believe wrap" id="believe" aria-roledescription="carousel" aria-label="What we believe">
+  <div class="b-text">
+    <div class="b-lines" aria-live="polite">
+      <p class="b-we" aria-hidden="true">We believe</p>
+        <div class="b-line on"><p class="b-say"><span class="b-ph" aria-hidden="true">We believe</span> <span class="w"><span style="--d:0">a</span></span> <span class="w"><span style="--d:1">plant</span></span> <span class="w"><span style="--d:2">in</span></span> <span class="w"><span style="--d:3">a</span></span> <span class="w"><span style="--d:4">pot</span></span> <span class="w"><span style="--d:5">is</span></span> <span class="w"><span style="--d:6">a</span></span> <span class="w"><span style="--d:7">piece</span></span> <span class="w"><span style="--d:8">of</span></span> <span class="w"><span style="--d:9">nature,</span></span> <span class="w"><span style="--d:10">not</span></span> <span class="w"><span style="--d:11">the</span></span> <span class="w"><span style="--d:12">whole</span></span> <span class="w"><span style="--d:13">of</span></span> <span class="w"><span style="--d:14">it.</span></span></p><p class="b-sub">Nature is soil, water, stone, light and the life between them. We build all of it.</p></div>
+        <div class="b-line"><p class="b-say"><span class="b-ph" aria-hidden="true">We believe</span> <span class="w"><span style="--d:0">a</span></span> <span class="w"><span style="--d:1">room</span></span> <span class="w"><span style="--d:2">can</span></span> <span class="w"><span style="--d:3">hold</span></span> <span class="w"><span style="--d:4">the</span></span> <span class="w"><span style="--d:5">wild,</span></span> <span class="w"><span style="--d:6">if</span></span> <span class="w"><span style="--d:7">it</span></span> <span class="w"><span style="--d:8">is</span></span> <span class="w"><span style="--d:9">built</span></span> <span class="w"><span style="--d:10">to.</span></span></p><p class="b-sub">Moss, ferns, water and stone, living together under your roof.</p></div>
+        <div class="b-line"><p class="b-say"><span class="b-ph" aria-hidden="true">We believe</span> <span class="w"><span style="--d:0">in</span></span> <span class="w"><span style="--d:1">tweezers,</span></span> <span class="w"><span style="--d:2">not</span></span> <span class="w"><span style="--d:3">moulds.</span></span></p><p class="b-sub">Every piece is set by hand, one strand of moss at a time.</p></div>
+        <div class="b-line"><p class="b-say"><span class="b-ph" aria-hidden="true">We believe</span> <span class="w"><span style="--d:0">the</span></span> <span class="w"><span style="--d:1">best</span></span> <span class="w"><span style="--d:2">technology</span></span> <span class="w"><span style="--d:3">is</span></span> <span class="w"><span style="--d:4">the</span></span> <span class="w"><span style="--d:5">kind</span></span> <span class="w"><span style="--d:6">you</span></span> <span class="w"><span style="--d:7">never</span></span> <span class="w"><span style="--d:8">see.</span></span></p><p class="b-sub">Light follows the day. Mist falls on time. You only see what is alive.</p></div>
+        <div class="b-line"><p class="b-say"><span class="b-ph" aria-hidden="true">We believe</span> <span class="w"><span style="--d:0">a</span></span> <span class="w"><span style="--d:1">landscape</span></span> <span class="w"><span style="--d:2">built</span></span> <span class="w"><span style="--d:3">for</span></span> <span class="w"><span style="--d:4">Europe</span></span> <span class="w"><span style="--d:5">won&rsquo;t</span></span> <span class="w"><span style="--d:6">survive</span></span> <span class="w"><span style="--d:7">an</span></span> <span class="w"><span style="--d:8">Indian</span></span> <span class="w"><span style="--d:9">June.</span></span></p><p class="b-sub">Ours are built for heat, monsoon, power cuts and hard water.</p></div>
+        <div class="b-line"><p class="b-say"><span class="b-ph" aria-hidden="true">We believe</span> <span class="w"><span style="--d:0">your</span></span> <span class="w"><span style="--d:1">home</span></span> <span class="w"><span style="--d:2">is</span></span> <span class="w"><span style="--d:3">nobody&rsquo;s</span></span> <span class="w"><span style="--d:4">portfolio.</span></span></p><p class="b-sub b-strong">Every commission is under a <b>non-disclosure agreement.</b> The pieces you see on this site are our own studio work. A client&rsquo;s photographs and location are never published.</p></div>
+        <div class="b-line"><p class="b-say"><span class="b-ph" aria-hidden="true">We believe</span> <span class="w"><span style="--d:0">handover</span></span> <span class="w"><span style="--d:1">is</span></span> <span class="w"><span style="--d:2">the</span></span> <span class="w"><span style="--d:3">middle,</span></span> <span class="w"><span style="--d:4">not</span></span> <span class="w"><span style="--d:5">the</span></span> <span class="w"><span style="--d:6">end.</span></span></p><p class="b-sub">Nature keeps growing, so we keep coming back.</p></div>
+    </div>
+  </div>
+  <div class="b-pics">
+        <div class="b-pic on"><img src="img/36.webp" alt="A bright, misty jungle with mossy trunks" loading="lazy"></div>
+        <div class="b-pic"><img src="img/57.webp" alt="A finished tank: mossy logs over a shallow stream" loading="lazy"></div>
+        <div class="b-pic"><img src="img/16.webp" alt="Tweezers tying moss onto a log" loading="lazy"></div>
+        <div class="b-pic"><img src="img/41.webp" alt="A cork trunk rising through a mossy enclosure" loading="lazy"></div>
+        <div class="b-pic"><img src="img/world-arid.webp" alt="An arid paludarium: sandstone walls, cacti and a caudex plant" loading="lazy"></div>
+        <div class="b-pic b-nda"><img src="img/15.webp" alt=""><span>Withheld &middot; under NDA</span></div>
+        <div class="b-pic"><img src="img/15.webp" alt="A hand arranging moss inside a tank" loading="lazy"></div>
+  </div>
+  <div class="b-foot"><span class="b-count" id="bcount">01 / 07</span><span class="b-ticks" id="bticks"><button type="button" aria-label="Belief 1" class="on"></button><button type="button" aria-label="Belief 2"></button><button type="button" aria-label="Belief 3"></button><button type="button" aria-label="Belief 4"></button><button type="button" aria-label="Belief 5"></button><button type="button" aria-label="Belief 6"></button><button type="button" aria-label="Belief 7"></button></span></div>
+</section>
+
+<!-- ===================== E ===================== -->
+<section class="wrap">
+  <div class="label"><span class="n">E</span><h2>The Growth Line</h2>
+    <p><b>Feels like:</b> a botanical timeline or a long scroll painting. One hairline runs sideways; each belief hangs off it at a different height, like growth on a branch. Drag to move along it. <b>Why it works:</b> the only horizontal moment on the page, so it breaks the rhythm of stacked sections.</p></div>
+  <div class="roots" id="roots">
+    <div class="track">
+      <div class="node"><div class="stem"></div><div class="pic"><img src="img/s06.webp" alt=""></div><h3>One forest, twelve scales.</h3><p>From a tabletop to a whole estate.</p></div>
+      <div class="node"><div class="stem"></div><div class="pic"><img src="img/50.webp" alt=""></div><h3>Every leaf is real.</h3><p>Nothing plastic, nothing preserved.</p></div>
+      <div class="node"><div class="stem"></div><div class="pic"><img src="img/16.webp" alt=""></div><h3>Made by hand.</h3><p>Moss tied on strand by strand.</p></div>
+      <div class="node"><div class="stem"></div><div class="pic"><img src="img/36.webp" alt=""></div><h3>Technology, out of sight.</h3><p>Light follows the day. Mist falls on time.</p></div>
+      <div class="node"><div class="stem"></div><div class="pic"><span class="glyph">Few.</span></div><h3>Few, on purpose.</h3><p>A limited number of commissions a year.</p></div>
+      <div class="node"><div class="stem"></div><div class="pic"><span class="glyph">NDA</span></div><h3>Privacy first.</h3><p>Never your name, city or home.</p></div>
+      <div class="node"><div class="stem"></div><div class="pic"><img src="img/44.webp" alt=""></div><h3>Built for Indian weather.</h3><p>Heat, monsoon, power cuts, hard water.</p></div>
+      <div class="node"><div class="stem"></div><div class="pic"><img src="img/15.webp" alt=""></div><h3>We stay.</h3><p>Handover is the middle, not the end.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="verdict"><span class="label" style="all:unset;color:var(--accent);font-size:14px">→</span>
+    <ol>
+      <li><b>Most "artist" feel:</b> A (Index) or D (Manifesto).</li>
+      <li><b>Most "fourestbox" feel:</b> B (Herbarium). Nobody else in luxury landscaping has it.</li>
+      <li><b>Strongest for photos:</b> C (Gallery Wall), once your own photography is in.</li>
+      <li><b>My pick:</b> D, placed just above the founder&rsquo;s note.</li>
+    </ol>
+  </div>
+</section>
+
+<script>
+// A: photo follows the cursor
+const ci = document.getElementById('cimg'), cimg = ci.querySelector('img');
+document.querySelectorAll('#index li').forEach(li => {
+  li.addEventListener('mouseenter', () => { cimg.src = li.dataset.img; ci.classList.add('on'); });
+  li.addEventListener('mouseleave', () => ci.classList.remove('on'));
+});
+addEventListener('mousemove', e => { ci.style.left = e.clientX + 'px'; ci.style.top = e.clientY + 'px'; });
+
+
+// D: rotate every 5 s; pauses on hover, keyboard focus, or when off screen; the ticks jump to a line
+const bs = document.getElementById('believe'), bl = bs.querySelectorAll('.b-line'), bp = bs.querySelectorAll('.b-pic'), bt = bs.querySelectorAll('#bticks button'), bc = document.getElementById('bcount');
+let bi = 0, bTimer = null, bHover = false, bSeen = false;
+function bShow(i) {
+  const prev = bi; bi = (i + bl.length) % bl.length;
+  bl.forEach((l, j) => { l.classList.toggle('on', j === bi); l.classList.toggle('past', j === prev && prev !== bi); });
+  bp.forEach((p, j) => p.classList.toggle('on', j === bi));
+  bt.forEach((t, j) => { t.classList.remove('on'); void t.offsetWidth; t.classList.toggle('on', j === bi); t.classList.toggle('done', j < bi); });
+  bc.textContent = String(bi + 1).padStart(2, '0') + ' / ' + String(bl.length).padStart(2, '0');
+  // once its exit has played, the old line drops back below, ready to tuck in again next round
+  setTimeout(() => bl[prev].classList.remove('past'), 900);
+}
+function bRun() { clearInterval(bTimer); bs.classList.toggle('paused', bHover || !bSeen); if (!bHover && bSeen) bTimer = setInterval(() => bShow(bi + 1), 5000); }
+bt.forEach((t, j) => t.addEventListener('click', () => { bShow(j); bRun(); }));
+bs.addEventListener('mouseenter', () => { bHover = true; bRun(); });
+bs.addEventListener('mouseleave', () => { bHover = false; bRun(); });
+bs.addEventListener('focusin', () => { bHover = true; bRun(); });
+bs.addEventListener('focusout', () => { bHover = false; bRun(); });
+new IntersectionObserver(([e]) => { bSeen = e.isIntersecting; bRun(); }, { threshold: .4 }).observe(bs);
+
+// C: the statement in the middle of the screen picks the picture
+var io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const ts = [...document.querySelectorAll('#wall .t')], i = ts.indexOf(e.target);
+  ts.forEach((t, j) => t.classList.toggle('on', j === i));
+  document.querySelectorAll('#wall .stage img').forEach((im, j) => im.classList.toggle('on', j === i));
+  document.getElementById('count').textContent = String(i + 1).padStart(2, '0');
+}), { rootMargin: '-45% 0px -45% 0px' });
+document.querySelectorAll('#wall .t').forEach(t => io.observe(t));
+
+const r = document.getElementById('roots'); let down = false, sx = 0, sl = 0;
+r.addEventListener('pointerdown', e => { down = true; sx = e.clientX; sl = r.scrollLeft; r.style.cursor = 'grabbing'; });
+addEventListener('pointerup', () => { down = false; r.style.cursor = ''; });
+r.addEventListener('pointermove', e => { if (down) r.scrollLeft = sl - (e.clientX - sx); });
+</script>
+</body>
+</html>

@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FourestBox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Manrope:wght@400;500&display=swap">
+<style>
+  :root {
+    --bg: #070a07; --fg: #e9efe4; --muted: #9aa894; --soft: rgb(233 239 228 / .8);
+    --serif: "Cormorant Garamond", Georgia, serif;
+    --sans: Manrope, system-ui, sans-serif;
+    --gutter: clamp(16px, 6vw, 96px);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  /* one scroll gesture = one shot */
+  html { scroll-snap-type: y mandatory; }
+  body { background: var(--bg); color: var(--fg); font: 400 16px/1.5 var(--sans); }
+
+  .hero { position: relative; } /* height = shots × 100vh, set by JS */
+  .snap { position: absolute; left: 0; width: 1px; height: 100vh; scroll-snap-align: start; scroll-snap-stop: always; }
+  .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #000; }
+
+  /* one photo, one camera: every layer is placed in the same world (original photo px)
+     and the camera flies over them. Sharper layers sit on top with feathered edges. */
+  .world { position: absolute; inset: 0; opacity: 0; }
+  .world img { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; }
+  .stage::after { /* vignette */
+    content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55));
+    transition: opacity 1.6s;
+  }
+  .stage[data-shot="0"]::after { opacity: .15; } /* the lit leaves sit in the corner here; the image is already dark round the moss */
+
+  /* type scale: labels 11–12 · body 15–19 · story 28–52 · reveal 40–104 */
+  .label { font: 500 clamp(11px, .1vw + 10.5px, 12px)/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; }
+
+  .cap { position: absolute; z-index: 4; pointer-events: none; text-shadow: 0 2px 24px rgba(0,0,0,.6); }
+  .cap h2 { text-wrap: balance; }
+  .cap p { text-wrap: pretty; }
+  .cap > * {
+    opacity: 0; transform: translateY(14px); filter: blur(6px);
+    transition: opacity .35s, transform .35s, filter .35s;
+  }
+  .cap.on > * {
+    opacity: 1; transform: none; filter: none;
+    transition: opacity 1s 1.2s, transform 1.2s 1.2s cubic-bezier(.22,1,.36,1), filter 1s 1.2s;
+  }
+  .cap.on > :nth-child(2) { transition-delay: 1.4s; }
+
+  /* one reading spot for the whole story: every headline starts on the same line, lower centre,
+     where the brand lands at the end. Lines replace each other in place, like turning a page. */
+  .cap { left: 0; right: 0; top: 60vh; padding: 0 16px; text-align: center; }
+  .cap > * { margin-inline: auto; }
+  .stage::before { /* shade under the reading spot, the same on every shot: a soft pool + floor fade */
+    content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+    background:
+      radial-gradient(ellipse 42% 26% at 50% 66%, rgba(0,0,0,.5), transparent),
+      linear-gradient(transparent 45%, rgba(0,0,0,.3) 62%, rgba(0,0,0,.6));
+  }
+  .beat h2 { max-width: 30ch; font: 300 clamp(28px, 3.6vw, 52px)/1.1 var(--serif); letter-spacing: -.005em; }
+  .beat p { margin-top: .8rem; max-width: 46ch; color: var(--soft); font-size: clamp(15px, .55vw + 11px, 19px); }
+
+  /* last shot: the whole tank in its room */
+  /* the answer first, on the reading line: it sweeps in, holds ~2s, fades,
+     and the name takes its place. Then what it is. */
+  .copy .lead {
+    position: absolute; inset: 0 16px auto; margin: 0;
+    font: 300 clamp(22px, 2vw, 30px)/1.3 var(--serif); color: var(--fg);
+    opacity: 0; transition: none;
+  }
+  .copy.on .lead { animation: lead 3.4s 1.4s both; }
+  @keyframes lead {
+    0%   { opacity: 0; clip-path: inset(0 100% 0 0); filter: blur(4px); }
+    22%  { opacity: 1; clip-path: inset(0 0 0 0); filter: blur(0); }
+    78%  { opacity: 1; clip-path: inset(0 0 0 0); filter: blur(0); }
+    100% { opacity: 0; clip-path: inset(0 0 0 0); filter: blur(4px); }
+  }
+  .copy p { margin-top: .9rem; color: var(--soft); font-size: clamp(15px, .55vw + 11px, 19px); }
+  .copy.on > :nth-child(2) { transition-delay: 4.6s; }  /* the name, as the quote fades */
+  .copy.on > :nth-child(3) { transition-delay: 8s; }    /* after the name forms */
+  .copy.on > :nth-child(4) { transition-delay: 8.3s; }
+
+  /* "A forest, in a box." gathers into "FourestBox". JS splits it into one box per letter so each can glide */
+  .merge { position: relative; white-space: nowrap; font: 300 clamp(40px, 7vw, 104px)/1 var(--serif); letter-spacing: -.01em; }
+  .merge span { display: inline-block; vertical-align: top; white-space: pre; line-height: 1.15; }
+  .merge .u { width: 0; opacity: 0; }
+  .merge.done { letter-spacing: .012em; } /* the name sits a touch more open */
+  .merge.done .x { display: none; }
+  .merge.done .u { width: auto; opacity: 1; }
+
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 1.8rem; }
+  .btn {
+    pointer-events: auto; text-decoration: none; color: var(--fg); text-shadow: none;
+    font: 500 clamp(14px, .1vw + 13.5px, 15px)/1 var(--sans); letter-spacing: .04em;
+    padding: .95em 1.6em; border-radius: 999px; border: 1px solid rgb(233 239 228 / .5);
+    backdrop-filter: blur(6px); background: rgb(0 0 0 / .2);
+  }
+  .btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+
+  .top {
+    position: absolute; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center;
+    padding: 22px clamp(16px, 3vw, 40px);
+  }
+  .top a { color: var(--fg); text-decoration: none; }
+  .top .end { display: grid; }
+  .top .end > * { grid-area: 1 / 1; justify-self: end; }
+  .logo { opacity: .65; transition: opacity .6s; }
+  .skip, .nav { opacity: 0; pointer-events: none; transition: opacity .6s; }
+  .nav { display: flex; gap: clamp(16px, 2.5vw, 32px); }
+  .stage:not([data-shot="0"]):not([data-shot="4"]) .skip { opacity: .7; pointer-events: auto; }
+  .stage[data-shot="4"] .logo { opacity: 0; }
+  .stage[data-shot="4"] .nav { opacity: 1; pointer-events: auto; transition-delay: 8.3s; }
+
+  .ticks {
+    position: absolute; right: clamp(8px, 1.6vw, 24px); top: 50%; transform: translateY(-50%); z-index: 5;
+    display: grid; opacity: 0; transition: opacity .6s;
+  }
+  .stage.lit .ticks { opacity: 1; }
+  .ticks button { width: 28px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+  .ticks button::after { content: ""; width: 2px; height: 12px; border-radius: 1px; background: rgb(233 239 228 / .35); transition: height .4s, background .4s; }
+  .ticks button[aria-current="true"]::after { height: 24px; background: var(--fg); }
+
+  .cue {
+    position: absolute; left: 50%; bottom: 4vh; z-index: 4; transform: translateX(-50%); color: var(--muted);
+    opacity: 0; transition: opacity .4s; animation: bob 2.4s ease-in-out infinite;
+  }
+  @keyframes bob { 50% { transform: translate(-50%, 6px); } }
+
+  .next { min-height: 100vh; display: grid; place-items: center; padding: 16px; color: var(--muted); scroll-snap-align: start; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cap > *, .cap.on > * { transform: none; filter: none; }
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="stage" data-shot="0">
+    <!-- data-world = x y w h of the image in original-photo px -->
+    <div class="world">
+      <img src="img/room.webp?v=8" data-world="-2584.3 -821.2 7230.4 4100.6" alt="A rainforest paludarium glowing between two leather sofas in a dark lounge">
+      <img src="img/full.webp" data-world="0 0 2000 1333" alt="">
+      <img src="img/moss.webp" data-world="910 690 560 340" alt="">
+      <img src="img/close.webp" data-world="1000 780 340 200" data-fade="260 420" alt="">
+    </div>
+
+    <header class="top label">
+      <a class="logo" href="#">FourestBox</a>
+      <div class="end">
+        <a class="skip" href="#collection">Skip to collection ↓</a>
+        <nav class="nav"><a href="#collection">Collection</a><a href="#commission">Commission</a><a href="#about">About</a></nav>
+      </div>
+    </header>
+
+    <!-- the story, one line per shot, always in the same place:
+         feel it → what it is → it's alive on its own → why it matters → the answer -->
+    <div class="cap beat" data-shot="0">
+      <h2>Breathe in.</h2>
+      <p>Wet moss, still air, the hush of a forest after rain.</p>
+    </div>
+    <div class="cap beat" data-shot="1">
+      <h2>A real forest, at any scale.</h2>
+      <p>Living moss, roots and wood, from a tabletop piece to a whole room or an outdoor pond.</p>
+    </div>
+    <div class="cap beat" data-shot="2">
+      <h2>It looks after itself.</h2>
+      <p>Sensors watch the humidity. Lights follow the day, fans keep the air moving, and a fine mist falls on time.</p>
+    </div>
+    <div class="cap beat" data-shot="3">
+      <h2>Most days, we're far from it.</h2>
+      <p>We live indoors, away from the green that slows the breath and quiets the mind.</p>
+    </div>
+    <div class="cap copy" data-shot="4">
+      <p class="lead">“So we bring the forest back to where you live.”</p>
+      <h1 class="merge" aria-label="A forest, in a box. FourestBox."><span class="x" aria-hidden="true">A </span><span class="f" aria-hidden="true">f</span><span aria-hidden="true">o</span><span class="u" aria-hidden="true">u</span><span aria-hidden="true">rest</span><span class="x" aria-hidden="true">, in a </span><span class="b" aria-hidden="true">b</span><span aria-hidden="true">ox</span><span class="x" aria-hidden="true">.</span></h1>
+      <p>Living forests, built by hand and run by quiet automation. Almost no upkeep.</p>
+      <div class="actions"><a class="btn primary" href="#collection">See the collection</a><a class="btn" href="#commission">Commission one</a></div>
+    </div>
+
+    <nav class="ticks" aria-label="Story progress"></nav>
+    <div class="cue label">Scroll</div>
+  </div>
+</section>
+
+<section class="next" id="collection"><p>Next section</p></section>
+
+<script>
+  // camera shots in world px: centre x, y and width of a 16:9 view. Each scroll pulls back one shot.
+  const SHOTS = [
+    { x: 1168, y: 870, w: 250 },   // moss on the diagonal trunk, two leaves at left
+    { x: 1190, y: 860, w: 500 },   // moss, branches, ferns
+    { x: 1100, y: 780, w: 1000 },  // velvet leaves, crossing branches
+    { x: 1000, y: 666, w: 1900 },  // the whole photo (inside the glass)
+    { x: 1030, y: 1229, w: 7200 }, // the tank in the lounge
+  ];
+  const hero = document.querySelector('.hero');
+  const stage = document.querySelector('.stage');
+  const world = document.querySelector('.world');
+  const caps = [...document.querySelectorAll('.cap')];
+  const cue = document.querySelector('.cue');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const last = SHOTS.length - 1;
+
+  const layers = [...world.querySelectorAll('img')].map(el => {
+    const [x, y, w, h] = el.dataset.world.split(' ').map(Number);
+    el.style.width = w + 'px'; el.style.height = h + 'px';
+    const fade = el.dataset.fade && el.dataset.fade.split(' ').map(Number); // graded close-up: dissolve as the camera pulls back
+    return { el, x, y, w, h, fade };
+  });
+
+  // camera → screen: cover the viewport with the shot's 16:9 rect
+  const cam = { ...SHOTS[0] };
+  function render() {
+    const vw = innerWidth, vh = innerHeight;
+    const s = Math.max(vw / cam.w, vh / (cam.w * 9 / 16));
+    const hw = vw / s / 2, hh = vh / s / 2, F = 36; // F: widest feathered edge, in world px
+    // top layer down; hide any layer fully hidden under a sharper one (huge transforms are costly)
+    let covered = false;
+    for (const L of [...layers].reverse()) {
+      L.el.style.visibility = covered ? 'hidden' : '';
+      if (covered) continue;
+      L.el.style.transform = `translate(${(L.x - cam.x) * s + vw / 2}px, ${(L.y - cam.y) * s + vh / 2}px) scale(${s})`;
+      if (L.fade) L.el.style.opacity = Math.min(1, Math.max(0, (L.fade[1] - cam.w) / (L.fade[1] - L.fade[0])));
+      covered = cam.x - hw > L.x + F && cam.x + hw < L.x + L.w - F && cam.y - hh > L.y + F && cam.y + hh < L.y + L.h - F;
+    }
+  }
+  addEventListener('resize', render);
+
+  // fly the camera: width changes geometrically (steady zoom), and the centre moves in step
+  // with the width so the shot zooms about one fixed point instead of drifting
+  let raf;
+  const inOut = p => p < .5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2;
+  function fly(to, dur, ease = inOut, then) {
+    cancelAnimationFrame(raf);
+    const from = { ...cam }, t0 = performance.now();
+    const tick = now => {
+      const p = dur ? Math.min(1, (now - t0) / dur) : 1, e = ease(p);
+      cam.w = from.w * (to.w / from.w) ** e;
+      const k = to.w === from.w ? e : (cam.w - from.w) / (to.w - from.w);
+      cam.x = from.x + (to.x - from.x) * k;
+      cam.y = from.y + (to.y - from.y) * k;
+      render();
+      if (p < 1) raf = requestAnimationFrame(tick); else then?.();
+    };
+    raf = requestAnimationFrame(tick);
+  }
+
+  // one snap point per shot
+  hero.style.height = SHOTS.length * 100 + 'vh';
+  const snaps = SHOTS.map((_, i) => {
+    const s = document.createElement('div');
+    s.className = 'snap';
+    s.style.top = i * 100 + 'vh';
+    return hero.appendChild(s);
+  });
+  const goTo = i => scrollTo({ top: hero.offsetTop + snaps[i].offsetTop, behavior: 'smooth' });
+  const ticks = snaps.map((_, i) => {
+    const b = document.createElement('button');
+    b.setAttribute('aria-label', `Shot ${i + 1} of ${snaps.length}`);
+    b.onclick = () => goTo(i);
+    return document.querySelector('.ticks').appendChild(b);
+  });
+
+  // reveal headline: the filler letters dissolve, the rest glide together, a "u" rises into the gap
+  // and f/b turn capital → "FourestBox". One span per letter, so each can move on its own.
+  const line = document.querySelector('.merge');
+  [...line.children].forEach(s => s.replaceWith(...[...s.textContent].map(c => {
+    const l = s.cloneNode(); l.textContent = c; return l;
+  })));
+  const fillers = [...line.querySelectorAll('.x')];
+  const moving = [...line.querySelectorAll(':not(.x)')];
+  const [uEl, fEl, bEl] = ['.u', '.f', '.b'].map(q => line.querySelector(q));
+  let mergeTimers = [], anims = [], mergeRun = 0;
+  const final = on => { line.classList.toggle('done', on); fEl.textContent = on ? 'F' : 'f'; bEl.textContent = on ? 'B' : 'b'; };
+  function resetMerge() {
+    mergeRun++;
+    mergeTimers.forEach(clearTimeout);
+    anims.forEach(a => a.cancel()); anims = [];
+    line.querySelectorAll('.ghost').forEach(g => g.remove());
+    final(false);
+  }
+  const go = (el, kf, o) => anims.push(el.animate(kf, { fill: 'both', ...o }));
+  const soft = 'cubic-bezier(.22,1,.36,1)';
+  function gather() {
+    // FLIP: measure each letter now and in the final word, then glide between with transforms (no reflow)
+    const rects = () => moving.map(l => l.getBoundingClientRect());
+    const from = rects(); final(true); const to = rects(); final(false);
+    const dx = i => to[i].left - from[i].left;
+    const glide = { delay: 250, duration: 1250, easing: 'cubic-bezier(.65,0,.35,1)' };
+    // the fillers dissolve one letter after another, lifting a hair
+    fillers.forEach((l, i) => go(l, [{ opacity: 1, filter: 'blur(0)', transform: 'none' },
+      { opacity: 0, filter: 'blur(5px)', transform: 'translateY(-.06em)' }], { delay: i * 45, duration: 700, easing: soft }));
+    // the kept letters close up; the "u" starts centred in the seam and opens it
+    moving.forEach((l, i) => go(l, [{ translate: `${l === uEl ? -to[i].width / 2 : 0}px 0` }, { translate: `${dx(i)}px 0` }], glide));
+    go(uEl, [{ opacity: 0, filter: 'blur(6px)', transform: 'translateY(.14em)' },
+      { opacity: 1, filter: 'blur(0)', transform: 'none' }], { delay: 650, duration: 1000, easing: soft });
+    // f/b crossfade to a capital twin laid exactly over them, which settles down a hair
+    [fEl, bEl].forEach((l, k) => {
+      const g = l.cloneNode(), i = moving.indexOf(l), t = { delay: 500 + k * 120, easing: soft };
+      g.classList.add('ghost'); g.textContent = l.textContent.toUpperCase();
+      g.style.cssText = `position: absolute; left: ${l.offsetLeft}px; top: ${l.offsetTop}px`;
+      line.append(g);
+      go(g, [{ translate: '0 0' }, { translate: `${dx(i)}px 0` }], glide);
+      go(l, [{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: 'blur(4px)' }], { ...t, duration: 700 });
+      go(g, [{ opacity: 0, filter: 'blur(4px)', transform: 'translateY(-.05em)' },
+        { opacity: 1, filter: 'blur(0)', transform: 'none' }], { ...t, duration: 1000 });
+    });
+    // all settled: hand over to the real final layout, which matches the last frame exactly
+    // ponytail: positions are px, so a resize during these 1.7s glides to the old spot until the swap
+    mergeTimers.push(setTimeout(() => {
+      anims.forEach(a => a.cancel()); anims = [];
+      line.querySelectorAll('.ghost').forEach(g => g.remove());
+      final(true);
+    }, 1700));
+  }
+  function playMerge() {
+    resetMerge();
+    if (still) return mergeTimers = [setTimeout(() => final(true), 1500)];
+    const run = mergeRun; // measure with the web font in place, and only if nothing reset us meanwhile
+    mergeTimers = [setTimeout(() => document.fonts.ready.then(() => run === mergeRun && cur === last && gather()), 6200)];
+  }
+
+  let cur = -1;
+  function show(next) {
+    cur = next;
+    // pull back over ~2s, then keep drifting back very slowly while the shot is held
+    const to = SHOTS[next], drift = { ...to, w: to.w * 1.03 };
+    fly(to, still ? 0 : 2000, inOut, () => !still && fly(drift, 9000, p => 1 - (1 - p) ** 2));
+    caps.forEach(c => c.classList.toggle('on', +c.dataset.shot === next));
+    cue.style.opacity = next === 0 ? 1 : 0;
+    stage.dataset.shot = next;
+    ticks.forEach((t, i) => t.setAttribute('aria-current', i === next));
+    if (next === last) playMerge(); else resetMerge();
+  }
+
+  function shotAt() {
+    let best = 0, bestD = Infinity;
+    snaps.forEach((s, i) => {
+      const d = Math.abs(hero.offsetTop + s.offsetTop - scrollY);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    return best;
+  }
+
+  let lit = false; // no scrolling until the intro's light has started rising
+  let queued = false;
+  addEventListener('scroll', () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      if (!lit) { if (scrollY) scrollTo(0, 0); return; }
+      const f = shotAt();
+      if (f !== cur) show(f);
+    });
+  }, { passive: true });
+
+  // wheel/trackpad/keys: any gesture inside the hero = exactly one shot.
+  // Locked until 700ms have passed AND input has been quiet for 200ms (trackpad momentum).
+  // Past the last shot, the event is left alone so the page scrolls on natively.
+  let lockedAt = 0, lastInput = 0;
+  function step(dir, e) {
+    if (!lit) return e.preventDefault();
+    const inHero = scrollY <= hero.offsetTop + snaps[last].offsetTop + 2;
+    const f = shotAt();
+    const s = dir > 0 ? (f < last ? 1 : 0) : (f > 0 ? -1 : 0);
+    if (!inHero || !s) return;
+    e.preventDefault();
+    const now = performance.now();
+    const busy = now - lockedAt < 700 || now - lastInput < 200;
+    lastInput = now;
+    if (busy) return;
+    lockedAt = now;
+    goTo(f + s);
+  }
+  addEventListener('wheel', e => { if (Math.abs(e.deltaY) >= 1) step(e.deltaY, e); }, { passive: false });
+  const KEYS = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 };
+  addEventListener('keydown', e => {
+    const dir = e.key === ' ' ? (e.shiftKey ? -1 : 1) : KEYS[e.key];
+    if (dir && !e.target.closest?.(e.key === ' ' ? 'input, textarea, select, a, button' : 'input, textarea, select')) step(dir, e);
+  });
+
+  // always open at the top so the intro plays
+  history.scrollRestoration = 'manual';
+  scrollTo(0, 0);
+  render();
+
+  // intro: up out of black into the dim moss, then the light rises slowly on its own.
+  // Start once the moss layer is ready (decode() can hang, so cap the wait at 1.5s).
+  const ready = el => el.decode().catch(() => {});
+  layers.slice(0, 2).forEach(L => ready(L.el));
+  Promise.race([ready(layers[2].el), new Promise(r => setTimeout(r, 1500))]).then(() => {
+    lit = true;
+    stage.classList.add('lit');
+    show(0);
+    if (still) return world.style.opacity = 1;
+    world.style.opacity = 1;
+    world.animate([
+      { opacity: 0, filter: 'brightness(.3)' },
+      { opacity: 1, filter: 'brightness(.3)', offset: .15 },
+      { opacity: 1, filter: 'brightness(1)' },
+    ], { duration: 4200, easing: 'cubic-bezier(.37,0,.63,1)' });
+    cue.style.transitionDelay = '3.8s';
+    setTimeout(() => cue.style.transitionDelay = '0s', 4000);
+  });
+</script>
+</body>
+</html>

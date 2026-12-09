@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FourestBox Sequence</title>
+<style>
+  :root { --paper: #ecEAE4; --ink: #2b3226; --muted: rgb(43 50 38 / .45); }
+  * { margin: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; background: var(--paper); overscroll-behavior: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .rail { position: fixed; right: clamp(16px, 3vw, 40px); top: 50%; translate: 0 -50%; display: grid; gap: 10px; }
+  .rail i { width: 2px; height: 14px; background: var(--muted); transition: height 1.2s cubic-bezier(.4,0,.2,1), background 1.2s; }
+  .rail i.on { height: 34px; background: var(--ink); }
+  .count { position: fixed; left: clamp(16px, 3vw, 40px); bottom: clamp(16px, 3vw, 36px);
+    font: 500 12px/1 ui-monospace, Menlo, monospace; letter-spacing: .2em; color: var(--ink); }
+  .hint { position: fixed; left: 50%; bottom: clamp(16px, 3vw, 36px); translate: -50% 0;
+    font: 500 11px/1 ui-monospace, Menlo, monospace; letter-spacing: .3em; color: var(--ink); opacity: .6; transition: opacity 1.5s; }
+  .hint.off { opacity: 0; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="FourestBox image sequence. Scroll, swipe or use arrow keys to move between scenes."></canvas>
+<div class="rail" id="rail"></div>
+<div class="count" id="count">01 / 12</div>
+<div class="hint" id="hint">SCROLL</div>
+
+<script id="fs" type="x-shader/x-fragment">
+precision highp float;
+varying vec2 vS;
+uniform vec2 uRes;
+uniform float uF, uTime, uMix, uSoft, uRipple;
+uniform float uKind, uFx, uP;   // passage: 1 shade, 2 frost, 3 sun, 4 mist; envelope; progress / sweep position
+uniform vec2 uRipC, uDir, uSun;
+uniform sampler2D uA, uB;
+uniform mat3 uRA, uRA0, uRB, uRB0;   // camera rotation now / at shutter open
+uniform vec3 uPA, uPA0, uPB, uPB0;   // focus x, focus y, zoom
+const vec3 PAPER = vec3(.925, .918, .894), MIST = vec3(.965, .962, .95);
+const float AI = 16. / 9.;
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float fbm(vec2 p) { float v = 0., a = .5; for (int i = 0; i < 5; i++) { v += a * noise(p); p *= 2.03; a *= .5; } return v; }
+float wash(float f, float t, float w) { return smoothstep(f - w, f + w, t * (1. + 2. * w) - w); }
+
+// screen point -> rotate camera -> reproject onto the photo (pure-rotation homography K R K^-1)
+vec2 proj(vec2 s, mat3 R, vec3 P) {
+  float A = uRes.x / uRes.y;
+  vec3 r = R * vec3(s.x * A, s.y, uF);
+  vec2 q = r.xy / max(r.z, 1e-3) * uF / P.z;
+  vec2 h = A > AI ? vec2(A, A / AI) : vec2(AI, 1.);
+  return r.z > 0. ? P.xy + vec2(q.x, -q.y) / (2. * h) : vec2(-9.);
+}
+// photo bleeds into paper past its edges
+vec3 tap(sampler2D t, vec2 uv) {
+  vec2 d = max(-uv, uv - 1.);
+  float e = 1. - smoothstep(0., .035, max(d.x, d.y));
+  return mix(PAPER, texture2D(t, clamp(uv, 0., 1.)).rgb, e);
+}
+// per-pixel motion blur (smear between where the camera was and is), or a misted-glass disc blur of radius bl
+vec3 layer(sampler2D t, vec2 s, mat3 R, vec3 P, mat3 R0, vec3 P0, float j, float bl) {
+  vec2 u1 = proj(s, R, P);
+  vec3 c = vec3(0.);
+  if (bl > .001) {
+    for (int i = 0; i < 16; i++) {
+      float a = (float(i) + j) * 2.39996, r = sqrt((float(i) + .5) / 16.) * bl;
+      c += tap(t, u1 + vec2(cos(a) / AI, sin(a)) * r);
+    }
+    return c / 16.;
+  }
+  vec2 u0 = proj(s, R0, P0), d = u1 - u0, px = d * uRes;
+  if (dot(px, px) < 1.) return tap(t, u1);
+  for (int i = 0; i < 14; i++) c += tap(t, u0 + d * ((float(i) + j) / 14.));
+  return c / 14.;
+}
+
+void main() {
+  float A = uRes.x / uRes.y;
+  vec2 s = vS, sa = s * vec2(A, 1.);
+  float gd = dot(sa, uDir) - uP;   // signed distance to the travelling shade band
+  // dappled foliage: warped noise, like the branch shadows already on the walls
+  float leaf = smoothstep(.38, .66, fbm(sa * 3.2 + 2. * vec2(fbm(sa * 1.3 + 1.7), fbm(sa * 1.3 + 9.2)) + vec2(0., uTime * .02)));
+  // misted glass rolls through as one wave: each spot fogs, turns into the next room inside the fog, and clears
+  float fogT = clamp((uP - .5 * clamp((fbm(sa * 1.8 + 5.) - .3) / .4, 0., 1.)) / .5, 0., 1.);
+  float fog = uKind == 2. ? pow(sin(3.14159 * fogT), 1.2) : 0.;
+  if (uRipple > .001) {
+    vec2 p = (s - uRipC) * vec2(A, 1.);
+    float l = length(p);
+    s += p / max(l, 1e-3) / vec2(A, 1.) * sin(l * 38. - uTime * 7.) * .014 * uRipple * exp(-l * 1.1);
+  }
+  float j = hash(gl_FragCoord.xy + fract(uTime) * 91.);
+  vec3 a = layer(uA, s, uRA, uPA, uRA0, uPA0, j, .03 * fog), col = a;
+  float misty = 0.;
+  if (uMix > 0.) {
+    vec3 b = layer(uB, s, uRB, uPB, uRB0, uPB0, j, .03 * fog);
+    float m;
+    if (uKind == 1.) m = smoothstep(.12, -.12, gd + (leaf - .5) * .6);  // the next room is what's left where the shade has passed
+    else if (uKind == 2.) m = smoothstep(.42, .58, fogT);
+    else {
+      // watercolour wash: noise field, bright areas give way first, darkened wet edge on the front
+      float f = .62 * fbm(sa * 1.7 + 3.1) + .38 * (1. - dot(a, vec3(.299, .587, .114)));
+      m = wash(f, uMix, uSoft);
+    }
+    col = mix(a, b, m) * (1. - .4 * m * (1. - m));
+    // how much of the next photo is already its own mist: bright and colourless
+    float l = dot(b, vec3(.299, .587, .114));
+    misty = smoothstep(.62, .85, l) * (1. - smoothstep(.04, .16, max(b.r, max(b.g, b.b)) - min(b.r, min(b.g, b.b))));
+  }
+  col = mix(col, col * vec3(.72, .9, .97), uRipple * .45);
+
+  if (uKind == 1.) {        // a band of canopy shade drifts across, like a cloud's shadow over land
+    col *= mix(vec3(1.), vec3(.42, .47, .44) + .32 * leaf, exp(-gd * gd * 1.1) * uFx);
+  } else if (uKind == 2.) {
+    col = mix(col, vec3(.93, .935, .93), fog * .88);
+  } else if (uKind == 3.) { // warm flare, born at one room's light and carried to the next room's light
+    float g = clamp(sqrt(uFx) * 1.5 * exp(-length(sa - uSun) * 1.8) + uFx * uFx * .6, 0., 1.);  // a bright core first, the flood only at the peak
+    col = 1. - (1. - col) * (1. - g * vec3(.99, .94, .84));
+  } else if (uKind == 4.) { // mist swallows everything, then lifts only where the next photo isn't already misty
+    float n = fbm(sa * 1.3 + vec2(uTime * .05, -uTime * .02));
+    float cover = wash(n, smoothstep(0., .45, uP), .2) * (1. - wash(.55 * misty + .45 * n, smoothstep(.52, 1., uP), .18));
+    col = mix(col, MIST * (.97 + .06 * n), cover);
+  }
+  col *= 1. - .14 * dot(vS * .8, vS * .8);
+  col += (hash(gl_FragCoord.xy * 1.3 + uTime * 60.) - .5) * .028;
+  gl_FragColor = vec4(col, 1.);
+}
+</script>
+
+<script>
+const N = 12, D = Math.PI / 180, OVER = 1.06, SHUTTER = 45, F = 1.8;
+const REST = { yaw: 0, pitch: 0, roll: 0, z: 1, x: .5, y: .5 };
+const SHADE = 1, FROST = 2, SUN = 3, MIST = 4;
+
+// Transition i joins scene i -> i+1. The photo is never reshaped; each cut passes through something physical
+// that belongs to the place (canopy shade, misted glass, sunlight, the pond, mist).
+// a = where camera A ends up, b = where camera B starts: yaw+ right, pitch+ up, roll+ banks, x/y = photo point held
+// at screen centre. dir = direction the shade travels; sun = [light in A, light in B] as photo fractions.
+const T = [
+  // 01 -> 02  a band of canopy shade drifts across the floor; the coffee table is there once it has passed
+  { kind: SHADE, dir: [1, .3], a: { z: 1.25, x: .5, y: .45, yaw: 2 }, b: { z: 1.3, x: .48, y: .5, yaw: -2 }, dur: 4000 },
+  // 02 -> 03  lean into the coffee-table glass; mist rolls across it and leaves the cabinet behind
+  { kind: FROST, a: { z: 1.5, x: .55, y: .5 }, b: { z: 1.4, x: .5, y: .48 }, dur: 3800 },
+  // 03 -> 04  the glow at the top of the cabinet swells, travels, and settles into the tank's light strip
+  { kind: SUN, sun: [[.62, .12], [.55, .2]], a: { z: 1.3, x: .62, y: .3, pitch: 4 }, b: { z: 1.3, x: .55, y: .35, pitch: 3 }, dur: 4000 },
+  // 04 -> 05  shade crossing right to left as the camera pans along the wall
+  { kind: SHADE, dir: [-1, .25], a: { z: 1.15, x: .55, yaw: 5 }, b: { z: 1.15, x: .45, yaw: -5 }, dur: 4000 },
+  // 05 -> 06  shade falling from above, opening onto the rotunda
+  { kind: SHADE, dir: [-.6, 1], a: { z: 1.3, x: .7, y: .4, yaw: 3 }, b: { z: 1.3, x: .5, y: .55, pitch: -3 }, dur: 4000 },
+  // 06 -> 07  shade drifting left to right and down, onto the corner box
+  { kind: SHADE, dir: [1, -.45], a: { z: 1.25, x: .55, yaw: -4 }, b: { z: 1.25, x: .5, y: .45, yaw: 4 }, dur: 4000 },
+  // 07 -> 08  close to the misty box; mist rolls across the glass and leaves the stairs behind
+  { kind: FROST, a: { z: 1.5, x: .6, y: .4 }, b: { z: 1.4, x: .6, y: .55 }, dur: 3800 },
+  // 08 -> 09  the bright opening above the stairs flares and the light climbs to where the water falls from
+  { kind: SUN, sun: [[.72, .28], [.52, .04]], a: { z: 1.5, x: .71, y: .3, pitch: 5, yaw: 3 }, b: { z: 1.35, x: .52, y: .3, pitch: 6 }, dur: 4200 },
+  // 09 -> 10  shade sweeps down over the falls and onto the pond seen from above
+  { kind: SHADE, dir: [.35, 1], a: { z: 1.25, x: .5, y: .6, pitch: -5 }, b: { z: 1.3, x: .52, y: .5 }, dur: 4000 },
+  // 10 -> 11  dive into the pond, through the glass of the ocean
+  { a: { z: 3.5, x: .6, y: .62, roll: 7 }, b: { z: 2.5, x: .5, y: .38, roll: -7, pitch: -4 }, mix: [.42, .6], soft: .2, ripple: 1, ripC: [.12, -.18], dur: 2800 },
+  // 11 -> 12  rise up through the light into full mist, then the long pull-back as the mist lifts off the world
+  { kind: MIST, a: { z: 2.7, x: .5, y: .12, pitch: 13 }, b: { z: 5, x: .26, y: .82, pitch: -9, roll: 5 }, mix: [.46, .52], dur: 4400 },
+];
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const span = (p, a, b) => clamp((p - a) / (b - a));
+const sine = k => .5 - .5 * Math.cos(Math.PI * k);
+const smooth = (a, b, v) => { const t = span(v, a, b); return t * t * (3 - 2 * t); };
+const easeIn = k => k * k * k, easeOut = k => 1 - (1 - k) ** 3;
+const bell = p => Math.sin(Math.PI * clamp(p)) ** 2;
+const full = c => ({ ...REST, ...c });
+const lerpCam = (f, t, k) => {
+  const o = {};
+  for (const key in REST) o[key] = key === 'z' ? f.z * (t.z / f.z) ** k : f[key] + (t[key] - f[key]) * k;
+  return o;
+};
+
+// ---- GL ----
+const cv = document.getElementById('c');
+const gl = cv.getContext('webgl', { antialias: false, alpha: false });
+const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s; };
+const prog = gl.createProgram();
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 vS;void main(){vS=p;gl_Position=vec4(p,0,1);}'));
+gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, document.getElementById('fs').textContent));
+gl.linkProgram(prog); gl.useProgram(prog);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+const U = {};
+for (const n of ['uRes', 'uF', 'uTime', 'uMix', 'uSoft', 'uRipple', 'uRipC', 'uKind', 'uFx', 'uP', 'uDir', 'uSun',
+  'uA', 'uB', 'uRA', 'uRA0', 'uRB', 'uRB0', 'uPA', 'uPA0', 'uPB', 'uPB0']) U[n] = gl.getUniformLocation(prog, n);
+gl.uniform1i(U.uA, 0); gl.uniform1i(U.uB, 1); gl.uniform1f(U.uF, F);
+
+const tex = [], ready = [];
+let queue = Promise.resolve(); // in order, so scene 1 shows first and each next scene is ready before it's needed
+for (let i = 0; i < N; i++) {
+  const img = new Image();
+  img.src = `img/${String(i + 1).padStart(2, '0')}.webp`;
+  queue = queue.then(() => img.decode()).then(() => {
+    const t = tex[i] = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+      [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    ready[i] = true;
+  });
+}
+
+function rot(c) { // Ry * Rx * Rz, column-major
+  const [cy, sy, cp, sp, cr, sr] = [c.yaw, c.pitch, c.roll].flatMap(a => [Math.cos(a * D), Math.sin(a * D)]);
+  const mul = (a, b) => a.map((r, i) => [0, 1, 2].map(j => r[0] * b[0][j] + r[1] * b[1][j] + r[2] * b[2][j]));
+  const m = mul(mul([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]], [[1, 0, 0], [0, cp, sp], [0, -sp, cp]]), [[cr, -sr, 0], [sr, cr, 0], [0, 0, 1]]);
+  return [m[0][0], m[1][0], m[2][0], m[0][1], m[1][1], m[2][1], m[0][2], m[1][2], m[2][2]];
+}
+// where a point of the photo lands on screen under camera c (inverse of the shader's proj), in the shader's sa units
+function toScreen([u, v], c) {
+  const A = cv.width / cv.height, h = A > 16 / 9 ? [A, A * 9 / 16] : [16 / 9, 1], z = c.z * OVER, m = rot(c);
+  const r = [(u - c.x) * 2 * h[0] * z / F, -(v - c.y) * 2 * h[1] * z / F, 1];
+  const w = [0, 1, 2].map(j => m[j * 3] * r[0] + m[j * 3 + 1] * r[1] + m[j * 3 + 2] * r[2]);
+  return [w[0] / w[2] * F, w[1] / w[2] * F];
+}
+
+// ---- state ----
+let cur = 0, anim = null, queued = 0;
+const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+const QUIET = { mix: 0, ripple: 0, soft: .2, ripC: [0, 0], kind: 0, fx: 0, sweep: 0, dir: [1, 0], sun: [0, 0] };
+
+function frameAt(now) {
+  const drift = { yaw: .35 * Math.sin(now * 1.3e-4) + mouse.x * 1.1, pitch: .25 * Math.sin(now * 1.1e-4 + 1) - mouse.y * .7 };
+  const sway = c => ({ ...c, yaw: c.yaw + drift.yaw, pitch: c.pitch + drift.pitch });
+  if (!anim) return { ...QUIET, ia: cur, ib: cur, A: sway(REST), B: sway(REST) };
+  const t = T[anim.lo], e = clamp((now - anim.t0) / anim.dur), p = anim.dir > 0 ? e : 1 - e;
+  const pair = { ia: anim.lo, ib: anim.lo + 1 };
+  if (reduce) return { ...QUIET, ...pair, A: REST, B: REST, mix: smooth(.2, .8, p) };
+  const A = sway(lerpCam(REST, full(t.a), easeIn(clamp(p / .62))));
+  const B = sway(lerpCam(full(t.b), REST, easeOut(clamp((p - .38) / .62))));
+  const f = { ...QUIET, ...pair, A, B, kind: t.kind || 0, fx: bell(p), sweep: p, mix: smooth(...(t.mix || [.44, .56]), p), soft: t.soft || .22 };
+  if (t.kind === SHADE) Object.assign(f, { fx: Math.sin(Math.PI * p), dir: t.dir, sweep: -2.6 + 5.2 * sine(span(p, .12, .88)), mix: p > .1 ? 1 : 0 });
+  if (t.kind === FROST) f.mix = p > .01 ? 1 : 0;
+  if (t.kind === SUN) {
+    const [s0, s1] = [toScreen(t.sun[0], A), toScreen(t.sun[1], B)], k = sine(span(p, .2, .8));
+    f.sun = [s0[0] + (s1[0] - s0[0]) * k, s0[1] + (s1[1] - s0[1]) * k];
+  }
+  if (t.ripple) Object.assign(f, { ripple: t.ripple * bell(p), ripC: t.ripC });
+  return f;
+}
+
+function go(dir) {
+  const to = cur + dir;
+  if (to < 0 || to >= N || !ready[to]) return;
+  const lo = Math.min(cur, to);
+  anim = { lo, to, dir, t0: performance.now(), dur: reduce ? 900 : T[lo].dur };
+  hint.classList.add('off');
+}
+const request = d => anim ? (queued = d) : go(d);
+
+// ---- HUD ----
+const rail = document.getElementById('rail'), count = document.getElementById('count'), hint = document.getElementById('hint');
+rail.innerHTML = '<i></i>'.repeat(N);
+function hud(i) {
+  [...rail.children].forEach((el, k) => el.classList.toggle('on', k === i));
+  count.textContent = `${String(i + 1).padStart(2, '0')} / ${N}`;
+}
+hud(0);
+
+// ---- render ----
+function resize() {
+  const dpr = Math.min(devicePixelRatio, 1.5);
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  gl.viewport(0, 0, cv.width, cv.height);
+}
+addEventListener('resize', resize); resize();
+
+function draw(now) {
+  requestAnimationFrame(draw);
+  if (anim && now >= anim.t0 + anim.dur) {
+    cur = anim.to; anim = null; hud(cur);
+    if (queued) { const q = queued; queued = 0; go(q); }
+  }
+  if (!ready[cur]) { gl.clearColor(.925, .918, .894, 1); gl.clear(gl.COLOR_BUFFER_BIT); return; } // paper while loading
+  mouse.x += (mouse.tx - mouse.x) * .04; mouse.y += (mouse.ty - mouse.y) * .04;
+  const f = frameAt(now), f0 = frameAt(now - SHUTTER);
+  gl.uniform2f(U.uRes, cv.width, cv.height);
+  gl.uniform1f(U.uTime, now / 1000);
+  gl.uniform1f(U.uMix, f.mix); gl.uniform1f(U.uSoft, f.soft);
+  gl.uniform1f(U.uRipple, f.ripple); gl.uniform2fv(U.uRipC, f.ripC);
+  gl.uniform1f(U.uKind, f.kind); gl.uniform1f(U.uFx, f.fx); gl.uniform1f(U.uP, f.sweep); gl.uniform2fv(U.uSun, f.sun);
+  const [dx, dy] = f.dir, dl = Math.hypot(dx, dy); gl.uniform2f(U.uDir, dx / dl, dy / dl);
+  // shutter-open frame may still be the idle state of the previous scene; only reuse it when the pairing matches
+  const A0 = f0.ia === f.ia ? f0.A : f.A, B0 = f0.ib === f.ib ? f0.B : f.B;
+  for (const [R, P, c] of [['uRA', 'uPA', f.A], ['uRA0', 'uPA0', A0], ['uRB', 'uPB', f.B], ['uRB0', 'uPB0', B0]]) {
+    gl.uniformMatrix3fv(U[R], false, rot(c)); gl.uniform3f(U[P], c.x, c.y, c.z * OVER);
+  }
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[f.ia]);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[f.ib]);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+requestAnimationFrame(draw);
+
+// ---- input: one gesture = one scene ----
+let lastWheel = 0, fresh = true;
+addEventListener('wheel', e => {
+  e.preventDefault();
+  const now = performance.now();
+  if (now - lastWheel > 220) fresh = true; // trackpad momentum keeps firing; a gap marks a new gesture
+  lastWheel = now;
+  if (!fresh || Math.abs(e.deltaY) < 3) return;
+  fresh = false; request(Math.sign(e.deltaY));
+}, { passive: false });
+addEventListener('keydown', e => {
+  if (['ArrowDown', 'PageDown', ' ', 'ArrowRight'].includes(e.key)) { e.preventDefault(); request(1); }
+  if (['ArrowUp', 'PageUp', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); request(-1); }
+});
+let ty = null;
+addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
+addEventListener('touchend', e => {
+  const dy = ty - e.changedTouches[0].clientY;
+  if (Math.abs(dy) > 40) request(Math.sign(dy));
+});
+addEventListener('pointermove', e => { mouse.tx = e.clientX / innerWidth * 2 - 1; mouse.ty = e.clientY / innerHeight * 2 - 1; });
+
+// dev hook for stepping a transition by hand: seek(lo, p)
+window.seek = (lo, p) => { cur = lo; anim = { lo, to: lo + 1, dir: 1, t0: performance.now() - p * 1e9, dur: 1e9 }; };
+</script>
+</body>
+</html>

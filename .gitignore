@@ -1,0 +1,17 @@
+# Whitelist: only the published site goes into git (repo is public for GitHub Pages).
+# Research, reports, source renders, raw videos and photos stay local.
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/robots.txt
+!/sitemap.xml
+!/studio/
+!/gallery/
+!/commission/
+!/about/
+!/brand/
+!/zoom/
+!/sequence/
+.DS_Store
+/graft/
