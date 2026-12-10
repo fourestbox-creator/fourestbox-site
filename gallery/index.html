@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>fourestbox · Gallery</title>
-<meta name="description" content="Finished pieces, the scapes inside them, and the work at the bench.">
+<meta name="description" content="Five pieces from the studio, the life inside them, and the work at the bench.">
+<!-- keep the photos out of image search and Pinterest saves -->
+<meta name="robots" content="noimageindex">
+<meta name="pinterest" content="nopin">
 <style>
 @font-face { font-family: Lufga; src: url(../studio/fonts/Lufga-Light.otf) format("opentype"); font-weight: 300; font-display: swap; }
 @font-face { font-family: Lufga; src: url(../studio/fonts/Lufga-Regular.otf) format("opentype"); font-weight: 400; font-display: swap; }
@@ -20,7 +23,10 @@ html { background: var(--bg); color-scheme: dark; }
 body { background: var(--bg); color: var(--fg); font: 400 17px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
 img { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
-h1 { font-weight: 500; letter-spacing: -.02em; line-height: 1.05; font-size: clamp(48px, 7vw, 104px); }
+h1, h2 { font-weight: 500; letter-spacing: -.02em; line-height: 1.05; }
+h1 { font-size: clamp(48px, 7vw, 104px); }
+h2 { font-size: clamp(34px, 4vw, 56px); text-wrap: balance; }
+em { font-style: normal; color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .wrap { width: min(var(--max), 100% - 2 * var(--gutter)); margin-inline: auto; }
 .wordmark img { display: block; height: 32px; width: auto; }
@@ -28,51 +34,72 @@ footer .wordmark img { height: 24px; opacity: .6; }
 .pill { display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; color: var(--muted); white-space: nowrap; transition: color .2s, border-color .2s; }
 .pill:hover { color: var(--fg); border-color: rgba(246, 244, 238, .4); }
 
-.site-nav { position: sticky; top: 0; z-index: 10; height: 88px; display: flex; align-items: center; justify-content: space-between; gap: 32px; padding-inline: max(var(--gutter), (100% - var(--max)) / 2); }
+.site-nav { position: sticky; top: 0; z-index: 10; height: 88px; background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 32px; padding-inline: max(var(--gutter), (100% - var(--max)) / 2); }
 .site-nav .links { display: flex; gap: 32px; font-size: 17px; font-weight: 500; color: rgba(246, 244, 238, .8); }
 .site-nav .links a:hover, .site-nav .links a.on { color: var(--fg); }
-.intro { padding-block: 96px 64px; }
 
-/* 12 columns; one row = the height of a 4-column 16:9 tile, so every shape is sized off the page width.
-   Shapes: s 4x1 (16:9), t 4x2 (portrait), p 4x3 (tall), l 8x2, x 8x3, m 6x2, w 6x1 (panorama), f 12x3 (16:9 full width).
-   Every band of tiles fills all 12 columns, so nothing is left ragged. */
-.frame { container-type: inline-size; padding-bottom: 96px; }
-.grid { --col: calc((100cqw - 11 * var(--gap)) / 12); display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: calc((4 * var(--col) + 3 * var(--gap)) * 9 / 16); gap: var(--gap); }
-.grid button { all: unset; position: relative; overflow: hidden; border-radius: var(--r); background: var(--panel); cursor: zoom-in; grid-column: span 4; }
-.grid button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.grid .t { grid-row: span 2; }
-.grid .l { grid-column: span 8; grid-row: span 2; }
-.grid .m { grid-column: span 6; grid-row: span 2; }
-.grid .w { grid-column: span 6; }
-.grid .f { grid-column: span 12; grid-row: span 3; }
-.grid .p { grid-row: span 3; }
-.grid .x { grid-column: span 8; grid-row: span 3; }
-.grid img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
-.grid button:hover img { transform: scale(1.03); }
+/* one 12-column grid for every chapter: a row is one column wide, so every frame is sized off the page width */
+.intro { padding-block: 96px 48px; display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); align-items: end; }
+.intro h1 { grid-column: 1 / span 6; }
+.intro p, .ch-head p { grid-column: 7 / span 5; color: var(--muted); font-size: 19px; max-width: 34ch; }
+.chapter { container-type: inline-size; padding-top: clamp(96px, 9vw, 152px); }
+.chapter.lead { padding-top: 0; }
+.ch-head { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); align-items: end; margin-bottom: 32px; }
+.ch-head h2 { grid-column: 1 / span 6; }
+.g { --col: calc((100cqw - 11 * var(--gap)) / 12); display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: var(--col); gap: var(--gap); }
 
-@media (max-width: 680px) { :root { --gutter: 16px; } .site-nav { height: 64px; } .site-nav .wordmark img { height: 26px; } }
+/* a photo frame; --x and --y place it on the grid, --m and --a size it on phones */
+.ph { all: unset; position: relative; overflow: hidden; border-radius: var(--r); background: var(--panel); cursor: zoom-in; grid-column: var(--x, span 3); grid-row: var(--y, span 3); }
+.ph:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.ph img { width: 100%; height: 100%; object-fit: cover; object-position: var(--o, 50% 50%); transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
+.ph:hover img { transform: scale(1.03); }
+
+/* frame styles, one per chapter */
+.arch { border-radius: 999px 999px var(--r) var(--r); }            /* the temple: niches */
+.round { border-radius: 50%; }                                       /* up close: a loupe */
+.case { background: #020202; border: 1px solid var(--line); }       /* the watchtower: an object in a case */
+.case img { object-fit: contain; }
+.mat { padding: clamp(10px, 1.1vw, 18px); background: #1d1e1b; border: 1px solid var(--line); border-radius: 6px; } /* the ruin: mounted prints */
+.mat img { border-radius: 2px; }
+.mat:hover img, .byobu:hover img { transform: none; }
+.byobu { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); background: none; border-radius: 0; } /* the courtyard: one photo across three screen panels */
+.byobu span { position: relative; overflow: hidden; border-radius: var(--r); background: var(--panel); }
+.byobu span img { position: absolute; top: 0; left: calc(var(--i, 0) * -1 * (100% + var(--gap))); width: calc(300% + 2 * var(--gap)); max-width: none; }
+.strip { grid-auto-rows: auto; }                                     /* the bench: a contact strip */
+.strip .ph { aspect-ratio: 16 / 9; border-radius: 4px; }
+
+/* closing invitation over a photo */
+.invite { position: relative; overflow: hidden; border-radius: var(--r); background: #000; min-height: clamp(420px, 42vw, 640px); display: flex; align-items: center; }
+.invite > img { position: absolute; top: 0; right: 0; height: 100%; width: 72%; object-fit: cover; object-position: 100% 50%; -webkit-mask: linear-gradient(90deg, transparent, #000 30%); mask: linear-gradient(90deg, transparent, #000 30%); }
+.invite > div { position: relative; padding: clamp(32px, 5vw, 80px); max-width: 640px; display: grid; gap: 32px; justify-items: start; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+.go { display: inline-flex; align-items: center; height: 52px; padding: 0 28px; border-radius: 999px; background: var(--accent); color: var(--bg); font-weight: 500; }
+.wa { font-size: 15px; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
+.wa:hover { color: var(--fg); }
+
 @media (max-width: 900px) { .site-nav .links { display: none; } }
-@media (max-width: 600px) {
-  :root { --gutter: 16px; }
+@media (max-width: 680px) {
+  :root { --gutter: 16px; --gap: 8px; --r: 12px; }
   .site-nav { height: 64px; }
   .site-nav .wordmark img { height: 26px; }
-  .intro { padding-block: 48px 32px; }
-  .frame { padding-bottom: 64px; }
-  :root { --gap: 8px; --r: 12px; }
-  /* two columns; a row is one half-width 16:9 tile */
-  .grid { --col: calc((100cqw - var(--gap)) / 2); grid-template-columns: 1fr 1fr; grid-auto-rows: calc(var(--col) * 9 / 16); grid-auto-flow: dense; }
-  .grid button { grid-column: span 1; }
-  .grid .t { grid-row: span 2; }
-  .grid .l, .grid .m, .grid .f { grid-column: span 2; grid-row: span 2; }
-  .grid .p { grid-row: span 3; }
-  .grid .x { grid-column: span 2; grid-row: span 3; }
-  .grid button:last-child { grid-column: span 2; grid-row: span 2; } /* evens out the two columns; full-width 16:9 */
-  .grid .w { grid-column: span 2; grid-row: span 1; }
+  .intro, .ch-head { grid-template-columns: 1fr; gap: 12px; padding-block: 48px 32px; }
+  .ch-head { padding: 0; margin-bottom: 20px; }
+  .intro h1, .intro p, .ch-head h2, .ch-head p { grid-column: 1; }
+  .intro p, .ch-head p { font-size: 17px; }
+  .chapter { padding-top: 72px; }
+  /* phones: two columns, each frame keeps its own shape */
+  .g { grid-template-columns: 1fr 1fr; grid-auto-rows: auto; }
+  .ph { grid-column: span var(--m, 2); grid-row: auto; aspect-ratio: var(--a, 4 / 3); order: var(--n, 0); }
+  .invite { min-height: 0; flex-direction: column; align-items: stretch; }
+  .invite > img { position: relative; width: 100%; height: auto; aspect-ratio: 4 / 3; object-position: 30% 50%; -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); }
+  .invite > div { margin-top: -64px; padding: 0 20px 32px; }
 }
+.byobu span img { height: 100%; }
 
-/* images can't be dragged, long-pressed or right-clicked to save */
-.grid, dialog { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.grid img, dialog img { pointer-events: none; }
+/* photos can't be selected, dragged, long-pressed, right-clicked or printed */
+main, dialog { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+main img, dialog img { pointer-events: none; -webkit-user-drag: none; }
+@media print { main img, dialog { display: none !important; } }
 
 /* lightbox */
 dialog { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: rgba(4, 6, 4, .97); color: var(--fg); }
@@ -86,7 +113,7 @@ dialog button { width: 48px; height: 48px; flex: none; border-radius: 50%; borde
 dialog button:hover { border-color: rgba(246, 244, 238, .5); }
 dialog .close { position: absolute; z-index: 1; top: 16px; right: var(--gutter); }
 
-footer { padding-block: 64px 40px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; color: var(--muted); font-size: 15px; }
+footer { margin-top: clamp(96px, 9vw, 152px); padding-block: 64px 40px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; color: var(--muted); font-size: 15px; }
 footer a:hover { color: var(--fg); }
 footer nav { display: flex; gap: 24px; }
 </style>
@@ -104,81 +131,103 @@ footer nav { display: flex; gap: 24px; }
 </nav>
 
 <main class="wrap">
-  <header class="intro"><h1>Gallery</h1></header>
-  <div class="frame">
-  <div class="grid">
-    <button class="f" type="button" data-full="img/57_full-tank-front.webp" aria-label="View: Full front view: mossy logs, twig rack, rocks and water line"><img src="thumb/57_full-tank-front.webp" srcset="thumb/57_full-tank-front.webp 960w, img/57_full-tank-front.webp 1920w" sizes="100vw" alt="Full front view: mossy logs, twig rack, rocks and water line" width="960" height="540" fetchpriority="high" decoding="async" draggable="false"></button>
-    <button class="t" type="button" data-full="img/37_tall-tank-framed.webp" aria-label="View: Tall jungle tank framed by dark edges, trunks and ferns"><img src="thumb/37_tall-tank-framed.webp" srcset="thumb/37_tall-tank-framed.webp 960w, img/37_tall-tank-framed.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Tall jungle tank framed by dark edges, trunks and ferns" style="object-position:48% 50%" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="l" type="button" data-full="img/36_misty-jungle-alt.webp" aria-label="View: Bright misty jungle with mossy trunks and bromeliads"><img src="thumb/36_misty-jungle-alt.webp" srcset="thumb/36_misty-jungle-alt.webp 960w, img/36_misty-jungle-alt.webp 1920w" sizes="(max-width: 600px) 100vw, 66vw" alt="Bright misty jungle with mossy trunks and bromeliads" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="p" type="button" data-full="img/ra__23a0851.webp" aria-label="View: Buddha in a root cage, the whole tank under its light"><img src="thumb/ra__23a0851.webp" srcset="thumb/ra__23a0851.webp 960w, img/ra__23a0851.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Buddha in a root cage, the whole tank under its light" style="object-position:100% 50%" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="p" type="button" data-full="img/t98_img_4898.webp" aria-label="View: Glass jar with a stilted watchtower among ferns, on a wooden base"><img src="thumb/t98_img_4898.webp" srcset="thumb/t98_img_4898.webp 960w, img/t98_img_4898.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Glass jar with a stilted watchtower among ferns, on a wooden base" style="object-position:100% 50%" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="p" type="button" data-full="img/b48_img_4948.webp" aria-label="View: Brick-wall terrarium lit from above, the whole tank"><img src="thumb/b48_img_4948.webp" srcset="thumb/b48_img_4948.webp 960w, img/b48_img_4948.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Brick-wall terrarium lit from above, the whole tank" style="object-position:100% 50%" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="s" type="button" data-full="img/39_red-fittonia-macro.webp" aria-label="View: Red-veined leaf on moss, blue bokeh"><img src="thumb/39_red-fittonia-macro.webp" srcset="thumb/39_red-fittonia-macro.webp 960w, img/39_red-fittonia-macro.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Red-veined leaf on moss, blue bokeh" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="s" type="button" data-full="img/24_hydrocotyle-moss-macro.webp" aria-label="View: Pennywort and moss on wet rock"><img src="thumb/24_hydrocotyle-moss-macro.webp" srcset="thumb/24_hydrocotyle-moss-macro.webp 960w, img/24_hydrocotyle-moss-macro.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Pennywort and moss on wet rock" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="s" type="button" data-full="img/28_leafy-macro.webp" aria-label="View: Glossy small leaves in shadow"><img src="thumb/28_leafy-macro.webp" srcset="thumb/28_leafy-macro.webp 960w, img/28_leafy-macro.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Glossy small leaves in shadow" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="w" type="button" data-full="img/59_grown-in-logs-wide.webp" aria-label="View: Grown-in mossy logs, tight wide crop"><img src="thumb/59_grown-in-logs-wide.webp" srcset="thumb/59_grown-in-logs-wide.webp 960w, img/59_grown-in-logs-wide.webp 1920w" sizes="(max-width: 600px) 100vw, 50vw" alt="Grown-in mossy logs, tight wide crop" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="w" type="button" data-full="img/03_moss-branch-bokeh.webp" aria-label="View: Mossy branch against a dark bokeh background"><img src="thumb/03_moss-branch-bokeh.webp" srcset="thumb/03_moss-branch-bokeh.webp 960w, img/03_moss-branch-bokeh.webp 1920w" sizes="(max-width: 600px) 100vw, 50vw" alt="Mossy branch against a dark bokeh background" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="x" type="button" data-full="img/r56__23a0856.webp" aria-label="View: The Buddha&#x27;s hands through a web of roots"><img src="thumb/r56__23a0856.webp" srcset="thumb/r56__23a0856.webp 960w, img/r56__23a0856.webp 1920w" sizes="(max-width: 600px) 100vw, 66vw" alt="The Buddha&#x27;s hands through a web of roots" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="p" type="button" data-full="img/r52__23a0852.webp" aria-label="View: Buddha seated within pale roots"><img src="thumb/r52__23a0852.webp" srcset="thumb/r52__23a0852.webp 960w, img/r52__23a0852.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Buddha seated within pale roots" style="object-position:100% 50%" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="l" type="button" data-full="img/61_glass-corner-moss-stream.webp" aria-label="View: Glass corner foreground, mossy logs over a shallow stream"><img src="thumb/61_glass-corner-moss-stream.webp" srcset="thumb/61_glass-corner-moss-stream.webp 960w, img/61_glass-corner-moss-stream.webp 1920w" sizes="(max-width: 600px) 100vw, 66vw" alt="Glass corner foreground, mossy logs over a shallow stream" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="s" type="button" data-full="img/05_cork-bark-in-glass-cylinder.webp" aria-label="View: Cork bark set in an empty glass cylinder on the bench"><img src="thumb/05_cork-bark-in-glass-cylinder.webp" srcset="thumb/05_cork-bark-in-glass-cylinder.webp 960w, img/05_cork-bark-in-glass-cylinder.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Cork bark set in an empty glass cylinder on the bench" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="s" type="button" data-full="img/16_tweezers-tying-moss-on-log.webp" aria-label="View: Tweezers fixing moss onto a log"><img src="thumb/16_tweezers-tying-moss-on-log.webp" srcset="thumb/16_tweezers-tying-moss-on-log.webp 960w, img/16_tweezers-tying-moss-on-log.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Tweezers fixing moss onto a log" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="t" type="button" data-full="img/31_dense-jungle-wide.webp" aria-label="View: Dense vertical jungle: trunks, ferns, moss"><img src="thumb/31_dense-jungle-wide.webp" srcset="thumb/31_dense-jungle-wide.webp 960w, img/31_dense-jungle-wide.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Dense vertical jungle: trunks, ferns, moss" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="t" type="button" data-full="img/55_courtyard-wide-shoji.webp" aria-label="View: Moss courtyard with small lantern, between shoji panels"><img src="thumb/55_courtyard-wide-shoji.webp" srcset="thumb/55_courtyard-wide-shoji.webp 960w, img/55_courtyard-wide-shoji.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Moss courtyard with small lantern, between shoji panels" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="t" type="button" data-full="img/33_purple-flower-macro.webp" aria-label="View: Purple flower over a patterned leaf, bokeh"><img src="thumb/33_purple-flower-macro.webp" srcset="thumb/33_purple-flower-macro.webp 960w, img/33_purple-flower-macro.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Purple flower over a patterned leaf, bokeh" style="object-position:80% 50%" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="p" type="button" data-full="img/t91_img_4891.webp" aria-label="View: The miniature watchtower among fern leaves"><img src="thumb/t91_img_4891.webp" srcset="thumb/t91_img_4891.webp 960w, img/t91_img_4891.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="The miniature watchtower among fern leaves" style="object-position:100% 50%" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="s" type="button" data-full="img/t94_img_4894.webp" aria-label="View: Watchtower in a fern thicket"><img src="thumb/t94_img_4894.webp" srcset="thumb/t94_img_4894.webp 960w, img/t94_img_4894.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Watchtower in a fern thicket" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="s" type="button" data-full="img/b45_img_4945.webp" aria-label="View: Crumbling brick wall with moss and roots"><img src="thumb/b45_img_4945.webp" srcset="thumb/b45_img_4945.webp 960w, img/b45_img_4945.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Crumbling brick wall with moss and roots" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="s" type="button" data-full="img/r53__23a0853.webp" aria-label="View: Roots and stones at the Buddha&#x27;s feet"><img src="thumb/r53__23a0853.webp" srcset="thumb/r53__23a0853.webp 960w, img/r53__23a0853.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Roots and stones at the Buddha&#x27;s feet" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="s" type="button" data-full="img/r00_img_0300.webp" aria-label="View: Root and moss on rock, low and wide"><img src="thumb/r00_img_0300.webp" srcset="thumb/r00_img_0300.webp 960w, img/r00_img_0300.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Root and moss on rock, low and wide" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="s" type="button" data-full="img/02_mossy-wood-epiphyte-closeup.webp" aria-label="View: Moss-covered wood with small epiphytes and pennywort"><img src="thumb/02_mossy-wood-epiphyte-closeup.webp" srcset="thumb/02_mossy-wood-epiphyte-closeup.webp 960w, img/02_mossy-wood-epiphyte-closeup.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Moss-covered wood with small epiphytes and pennywort" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="s" type="button" data-full="img/48_trunk-fern-canopy.webp" aria-label="View: Trunk with a light fern canopy, misty backdrop"><img src="thumb/48_trunk-fern-canopy.webp" srcset="thumb/48_trunk-fern-canopy.webp 960w, img/48_trunk-fern-canopy.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Trunk with a light fern canopy, misty backdrop" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="m" type="button" data-full="img/20_cylinder-lit-from-top.webp" aria-label="View: Glass cylinder build lit from above, cork trunk and ferns, black surround"><img src="thumb/20_cylinder-lit-from-top.webp" srcset="thumb/20_cylinder-lit-from-top.webp 960w, img/20_cylinder-lit-from-top.webp 1920w" sizes="(max-width: 600px) 100vw, 50vw" alt="Glass cylinder build lit from above, cork trunk and ferns, black surround" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="m" type="button" data-full="img/43_waterfall-misty-plants.webp" aria-label="View: Small waterfall in mist, ferns and broad leaves"><img src="thumb/43_waterfall-misty-plants.webp" srcset="thumb/43_waterfall-misty-plants.webp 960w, img/43_waterfall-misty-plants.webp 1920w" sizes="(max-width: 600px) 100vw, 50vw" alt="Small waterfall in mist, ferns and broad leaves" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="s" type="button" data-full="img/17_jungle-wide-moody.webp" aria-label="View: Dark, misty jungle wall with broad leaves"><img src="thumb/17_jungle-wide-moody.webp" srcset="thumb/17_jungle-wide-moody.webp 960w, img/17_jungle-wide-moody.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Dark, misty jungle wall with broad leaves" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="s" type="button" data-full="img/52_rock-garden-shoji.webp" aria-label="View: Rock garden beside a shoji panel, timber sill"><img src="thumb/52_rock-garden-shoji.webp" srcset="thumb/52_rock-garden-shoji.webp 960w, img/52_rock-garden-shoji.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Rock garden beside a shoji panel, timber sill" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="s" type="button" data-full="img/18_moss-vine-closeup.webp" aria-label="View: Soft-focus moss and small leaves beside bark"><img src="thumb/18_moss-vine-closeup.webp" srcset="thumb/18_moss-vine-closeup.webp 960w, img/18_moss-vine-closeup.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Soft-focus moss and small leaves beside bark" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="p" type="button" data-full="img/r59__23a0859.webp" aria-label="View: The Buddha&#x27;s face framed by roots and leaves"><img src="thumb/r59__23a0859.webp" srcset="thumb/r59__23a0859.webp 960w, img/r59__23a0859.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="The Buddha&#x27;s face framed by roots and leaves" style="object-position:100% 50%" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="p" type="button" data-full="img/b44_img_4944.webp" aria-label="View: Moss in the brick joints, pale roots climbing"><img src="thumb/b44_img_4944.webp" srcset="thumb/b44_img_4944.webp 960w, img/b44_img_4944.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Moss in the brick joints, pale roots climbing" style="object-position:100% 50%" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="p" type="button" data-full="img/t92_img_4892.webp" aria-label="View: Thatched watchtower roof, close"><img src="thumb/t92_img_4892.webp" srcset="thumb/t92_img_4892.webp 960w, img/t92_img_4892.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Thatched watchtower roof, close" style="object-position:100% 50%" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="t" type="button" data-full="img/22_glass-tank-front.webp" aria-label="View: Small glass tank in a dark room, face sculpture behind moss"><img src="thumb/22_glass-tank-front.webp" srcset="thumb/22_glass-tank-front.webp 960w, img/22_glass-tank-front.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Small glass tank in a dark room, face sculpture behind moss" style="object-position:56% 50%" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="s" type="button" data-full="img/21_waterfall-rock-detail.webp" aria-label="View: Water running over carved rock, small pot at left"><img src="thumb/21_waterfall-rock-detail.webp" srcset="thumb/21_waterfall-rock-detail.webp 960w, img/21_waterfall-rock-detail.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Water running over carved rock, small pot at left" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="s" type="button" data-full="img/49_single-fern-leaf-moss.webp" aria-label="View: Single fern leaf in dark moss"><img src="thumb/49_single-fern-leaf-moss.webp" srcset="thumb/49_single-fern-leaf-moss.webp 960w, img/49_single-fern-leaf-moss.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Single fern leaf in dark moss" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="s" type="button" data-full="img/54_moss-rock-macro.webp" aria-label="View: Moss on a rock edge, shallow focus"><img src="thumb/54_moss-rock-macro.webp" srcset="thumb/54_moss-rock-macro.webp 960w, img/54_moss-rock-macro.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Moss on a rock edge, shallow focus" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="s" type="button" data-full="img/19_rotary-tool-carving-branch.webp" aria-label="View: Rotary tool carving a branch, purple light"><img src="thumb/19_rotary-tool-carving-branch.webp" srcset="thumb/19_rotary-tool-carving-branch.webp 960w, img/19_rotary-tool-carving-branch.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Rotary tool carving a branch, purple light" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="w" type="button" data-full="img/26_moss-log-ferns.webp" aria-label="View: Moss-covered log with cork and ferns behind"><img src="thumb/26_moss-log-ferns.webp" srcset="thumb/26_moss-log-ferns.webp 960w, img/26_moss-log-ferns.webp 1920w" sizes="(max-width: 600px) 100vw, 50vw" alt="Moss-covered log with cork and ferns behind" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="w" type="button" data-full="img/44_misty-fern-tree-wide.webp" aria-label="View: Fern fronds against grey mist"><img src="thumb/44_misty-fern-tree-wide.webp" srcset="thumb/44_misty-fern-tree-wide.webp 960w, img/44_misty-fern-tree-wide.webp 1920w" sizes="(max-width: 600px) 100vw, 50vw" alt="Fern fronds against grey mist" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="p" type="button" data-full="img/rb_img_8651.webp" aria-label="View: Buddha and pale roots in a glass case on a round base"><img src="thumb/rb_img_8651.webp" srcset="thumb/rb_img_8651.webp 960w, img/rb_img_8651.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Buddha and pale roots in a glass case on a round base" style="object-position:100% 50%" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="x" type="button" data-full="img/b43_img_4943.webp" aria-label="View: Moss and fallen bricks along the foot of the wall"><img src="thumb/b43_img_4943.webp" srcset="thumb/b43_img_4943.webp 960w, img/b43_img_4943.webp 1920w" sizes="(max-width: 600px) 100vw, 66vw" alt="Moss and fallen bricks along the foot of the wall" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="l" type="button" data-full="img/58_full-tank-front-alt.webp" aria-label="View: Full front view of the same tank, sand base visible"><img src="thumb/58_full-tank-front-alt.webp" srcset="thumb/58_full-tank-front-alt.webp 960w, img/58_full-tank-front-alt.webp 1920w" sizes="(max-width: 600px) 100vw, 66vw" alt="Full front view of the same tank, sand base visible" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="s" type="button" data-full="img/51_moss-epiphyte-closeup.webp" aria-label="View: Bright moss tufts, soft leaf foreground"><img src="thumb/51_moss-epiphyte-closeup.webp" srcset="thumb/51_moss-epiphyte-closeup.webp 960w, img/51_moss-epiphyte-closeup.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Bright moss tufts, soft leaf foreground" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="s" type="button" data-full="img/04_tree-trunks-moss-foreground.webp" aria-label="View: Two trunks behind a soft moss foreground"><img src="thumb/04_tree-trunks-moss-foreground.webp" srcset="thumb/04_tree-trunks-moss-foreground.webp 960w, img/04_tree-trunks-moss-foreground.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Two trunks behind a soft moss foreground" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="t" type="button" data-full="img/47_trunk-through-shoji.webp" aria-label="View: Trunk and ferns framed by a shoji edge"><img src="thumb/47_trunk-through-shoji.webp" srcset="thumb/47_trunk-through-shoji.webp 960w, img/47_trunk-through-shoji.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Trunk and ferns framed by a shoji edge" style="object-position:35% 50%" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="t" type="button" data-full="img/34_fern-fiddleheads.webp" aria-label="View: Unfurling fern fronds"><img src="thumb/34_fern-fiddleheads.webp" srcset="thumb/34_fern-fiddleheads.webp 960w, img/34_fern-fiddleheads.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Unfurling fern fronds" style="object-position:40% 50%" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="t" type="button" data-full="img/41_cork-trunk-wide.webp" aria-label="View: Cork trunks over a mossy rock gully"><img src="thumb/41_cork-trunk-wide.webp" srcset="thumb/41_cork-trunk-wide.webp 960w, img/41_cork-trunk-wide.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Cork trunks over a mossy rock gully" style="object-position:35% 50%" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="x" type="button" data-full="img/b56_img_4956.webp" aria-label="View: Pale roots against a soft-focus brick wall"><img src="thumb/b56_img_4956.webp" srcset="thumb/b56_img_4956.webp 960w, img/b56_img_4956.webp 1920w" sizes="(max-width: 600px) 100vw, 66vw" alt="Pale roots against a soft-focus brick wall" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="p" type="button" data-full="img/r63__23a0863.webp" aria-label="View: Buddha in the root cage, moss and stone below"><img src="thumb/r63__23a0863.webp" srcset="thumb/r63__23a0863.webp 960w, img/r63__23a0863.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Buddha in the root cage, moss and stone below" style="object-position:100% 50%" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="m" type="button" data-full="img/40_moss-boulder-ferns.webp" aria-label="View: Mossy boulder and ferns beside dark rock face"><img src="thumb/40_moss-boulder-ferns.webp" srcset="thumb/40_moss-boulder-ferns.webp 960w, img/40_moss-boulder-ferns.webp 1920w" sizes="(max-width: 600px) 100vw, 50vw" alt="Mossy boulder and ferns beside dark rock face" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="m" type="button" data-full="img/38_mossy-wall-wide.webp" aria-label="View: Wide mossy wall with trunks and ferns"><img src="thumb/38_mossy-wall-wide.webp" srcset="thumb/38_mossy-wall-wide.webp 960w, img/38_mossy-wall-wide.webp 1920w" sizes="(max-width: 600px) 100vw, 50vw" alt="Wide mossy wall with trunks and ferns" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="m" type="button" data-full="img/23_dark-moss-macro.webp" aria-label="View: Dark, wet moss and leaves, low key"><img src="thumb/23_dark-moss-macro.webp" srcset="thumb/23_dark-moss-macro.webp 960w, img/23_dark-moss-macro.webp 1920w" sizes="(max-width: 600px) 100vw, 50vw" alt="Dark, wet moss and leaves, low key" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="m" type="button" data-full="img/29_misty-interior.webp" aria-label="View: Misty interior, mossy rocks and arrowhead leaves"><img src="thumb/29_misty-interior.webp" srcset="thumb/29_misty-interior.webp 960w, img/29_misty-interior.webp 1920w" sizes="(max-width: 600px) 100vw, 50vw" alt="Misty interior, mossy rocks and arrowhead leaves" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="p" type="button" data-full="img/r10_img_0310.webp" aria-label="View: Fresh leaves beside the Buddha&#x27;s crown"><img src="thumb/r10_img_0310.webp" srcset="thumb/r10_img_0310.webp 960w, img/r10_img_0310.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Fresh leaves beside the Buddha&#x27;s crown" style="object-position:100% 50%" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="p" type="button" data-full="img/r93_img_0293.webp" aria-label="View: Buddha with a halo of light among roots and leaves"><img src="thumb/r93_img_0293.webp" srcset="thumb/r93_img_0293.webp 960w, img/r93_img_0293.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Buddha with a halo of light among roots and leaves" style="object-position:100% 50%" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="p" type="button" data-full="img/r98_img_0298.webp" aria-label="View: Buddha behind twisting roots, warm light"><img src="thumb/r98_img_0298.webp" srcset="thumb/r98_img_0298.webp 960w, img/r98_img_0298.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Buddha behind twisting roots, warm light" style="object-position:100% 50%" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="t" type="button" data-full="img/09_bark-mesh-panel-closeup.webp" aria-label="View: Bark wall with mesh panels over the substrate"><img src="thumb/09_bark-mesh-panel-closeup.webp" srcset="thumb/09_bark-mesh-panel-closeup.webp 960w, img/09_bark-mesh-panel-closeup.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Bark wall with mesh panels over the substrate" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="l" type="button" data-full="img/56_stone-lantern-moss.webp" aria-label="View: Stone lantern on mossy rocks"><img src="thumb/56_stone-lantern-moss.webp" srcset="thumb/56_stone-lantern-moss.webp 960w, img/56_stone-lantern-moss.webp 1920w" sizes="(max-width: 600px) 100vw, 66vw" alt="Stone lantern on mossy rocks" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="w" type="button" data-full="img/60_grown-in-logs-ferns.webp" aria-label="View: Mossy logs with ferns and pennywort"><img src="thumb/60_grown-in-logs-ferns.webp" srcset="thumb/60_grown-in-logs-ferns.webp 960w, img/60_grown-in-logs-ferns.webp 1920w" sizes="(max-width: 600px) 100vw, 50vw" alt="Mossy logs with ferns and pennywort" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="w" type="button" data-full="img/27_moss-log-ferns-alt.webp" aria-label="View: Same log, closer and lower"><img src="thumb/27_moss-log-ferns-alt.webp" srcset="thumb/27_moss-log-ferns-alt.webp 960w, img/27_moss-log-ferns-alt.webp 1920w" sizes="(max-width: 600px) 100vw, 50vw" alt="Same log, closer and lower" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="p" type="button" data-full="img/t96_img_4896.webp" aria-label="View: The watchtower jar under its ring light"><img src="thumb/t96_img_4896.webp" srcset="thumb/t96_img_4896.webp 960w, img/t96_img_4896.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="The watchtower jar under its ring light" style="object-position:100% 50%" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="p" type="button" data-full="img/r31_img_8531.webp" aria-label="View: The figure wrapped in driftwood roots"><img src="thumb/r31_img_8531.webp" srcset="thumb/r31_img_8531.webp 960w, img/r31_img_8531.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="The figure wrapped in driftwood roots" style="object-position:100% 50%" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="p" type="button" data-full="img/r12_img_0312.webp" aria-label="View: Buddha among roots, moss and stone"><img src="thumb/r12_img_0312.webp" srcset="thumb/r12_img_0312.webp 960w, img/r12_img_0312.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Buddha among roots, moss and stone" style="object-position:0% 50%" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="t" type="button" data-full="img/b53_img_4953.webp" aria-label="View: Brick-wall terrarium seen across its glass corner"><img src="thumb/b53_img_4953.webp" srcset="thumb/b53_img_4953.webp 960w, img/b53_img_4953.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Brick-wall terrarium seen across its glass corner" style="object-position:50% 100%" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="l" type="button" data-full="img/25_tank-with-sculpture.webp" aria-label="View: Angled tank view: carved face, mossy branch, ferns"><img src="thumb/25_tank-with-sculpture.webp" srcset="thumb/25_tank-with-sculpture.webp 960w, img/25_tank-with-sculpture.webp 1920w" sizes="(max-width: 600px) 100vw, 66vw" alt="Angled tank view: carved face, mossy branch, ferns" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="s" type="button" data-full="img/50_moss-cushion-macro.webp" aria-label="View: Moss cushion, half in shadow"><img src="thumb/50_moss-cushion-macro.webp" srcset="thumb/50_moss-cushion-macro.webp 960w, img/50_moss-cushion-macro.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Moss cushion, half in shadow" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="s" type="button" data-full="img/53_moss-rocks-closeup.webp" aria-label="View: Moss carpet between dark rocks"><img src="thumb/53_moss-rocks-closeup.webp" srcset="thumb/53_moss-rocks-closeup.webp 960w, img/53_moss-rocks-closeup.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Moss carpet between dark rocks" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-    <button class="s" type="button" data-full="img/12_hand-pressing-substrate.webp" aria-label="View: Fingers pressing substrate into the build"><img src="thumb/12_hand-pressing-substrate.webp" srcset="thumb/12_hand-pressing-substrate.webp 960w, img/12_hand-pressing-substrate.webp 1920w" sizes="(max-width: 600px) 50vw, 33vw" alt="Fingers pressing substrate into the build" width="960" height="540" loading="lazy" decoding="async" draggable="false"></button>
-  </div>
-  </div>
+  <header class="intro">
+    <h1>Gallery</h1>
+    <p>Five pieces from the studio, the life inside them, and the work at the bench.</p>
+  </header>
+  <div class="chapter lead"><div class="g">
+    <button class="ph" type="button" data-full="img/36_misty-jungle-alt.webp" style="--x:1/span 12;--y:span 7;--a:16/9"><img src="thumb/36_misty-jungle-alt.webp" srcset="thumb/36_misty-jungle-alt.webp 960w, img/36_misty-jungle-alt.webp 1920w" sizes="100vw" alt="Bright misty jungle with mossy trunks and bromeliads" fetchpriority="high" decoding="async" draggable="false"></button>
+  </div></div>
+
+  <section class="chapter" aria-labelledby="c1">
+    <header class="ch-head"><h2 id="c1">The Root Temple</h2><p>A figure held by roots, under its own light.</p></header>
+    <div class="g">
+      <button class="ph arch" type="button" data-full="img/r59__23a0859.webp" style="--x:1/span 3;--y:1/span 8;--m:1;--a:2/3;--o:30% 50%"><img src="thumb/r59__23a0859.webp" srcset="thumb/r59__23a0859.webp 960w, img/r59__23a0859.webp 1280w" sizes="(max-width: 680px) 50vw, 25vw" alt="The Buddha's face framed by roots and leaves" loading="lazy" decoding="async" draggable="false"></button>
+      <button class="ph arch" type="button" data-full="img/ra__23a0851.webp" style="--x:4/span 6;--y:1/span 8;--a:3/4;--n:-1"><img src="thumb/ra__23a0851.webp" srcset="thumb/ra__23a0851.webp 960w, img/ra__23a0851.webp 1421w" sizes="(max-width: 680px) 100vw, 50vw" alt="Buddha in a root cage, the whole tank under its light" loading="lazy" decoding="async" draggable="false"></button>
+      <button class="ph arch" type="button" data-full="img/r93_img_0293.webp" style="--x:10/span 3;--y:1/span 8;--m:1;--a:2/3;--o:30% 50%"><img src="thumb/r93_img_0293.webp" srcset="thumb/r93_img_0293.webp 960w, img/r93_img_0293.webp 1280w" sizes="(max-width: 680px) 50vw, 25vw" alt="Buddha with a halo of light among roots and leaves" loading="lazy" decoding="async" draggable="false"></button>
+      <button class="ph" type="button" data-full="img/r56__23a0856.webp" style="--x:1/span 12;--y:9/span 5;--a:3/2"><img src="thumb/r56__23a0856.webp" srcset="thumb/r56__23a0856.webp 960w, img/r56__23a0856.webp 1920w" sizes="100vw" alt="The Buddha's hands through a web of roots" loading="lazy" decoding="async" draggable="false"></button>
+    </div>
+  </section>
+
+  <section class="chapter" aria-labelledby="c2">
+    <header class="ch-head"><h2 id="c2">The Forest Room</h2><p>A whole forest floor, behind glass.</p></header>
+    <div class="g">
+      <button class="ph" type="button" data-full="img/57_full-tank-front.webp" style="--x:1/span 12;--y:1/span 7;--a:16/9"><img src="thumb/57_full-tank-front.webp" srcset="thumb/57_full-tank-front.webp 960w, img/57_full-tank-front.webp 1920w" sizes="100vw" alt="Full front view: mossy logs, twig rack, rocks and water line" loading="lazy" decoding="async" draggable="false"></button>
+      <button class="ph" type="button" data-full="img/61_glass-corner-moss-stream.webp" style="--x:1/span 7;--y:8/span 4;--a:16/9"><img src="thumb/61_glass-corner-moss-stream.webp" srcset="thumb/61_glass-corner-moss-stream.webp 960w, img/61_glass-corner-moss-stream.webp 1920w" sizes="(max-width: 680px) 100vw, 60vw" alt="Glass corner foreground, mossy logs over a shallow stream" loading="lazy" decoding="async" draggable="false"></button>
+      <button class="ph" type="button" data-full="img/60_grown-in-logs-ferns.webp" style="--x:8/span 5;--y:8/span 2;--m:1;--a:1/1"><img src="thumb/60_grown-in-logs-ferns.webp" srcset="thumb/60_grown-in-logs-ferns.webp 960w, img/60_grown-in-logs-ferns.webp 1920w" sizes="(max-width: 680px) 50vw, 40vw" alt="Mossy logs with ferns and pennywort" loading="lazy" decoding="async" draggable="false"></button>
+      <button class="ph" type="button" data-full="img/26_moss-log-ferns.webp" style="--x:8/span 5;--y:10/span 2;--m:1;--a:1/1"><img src="thumb/26_moss-log-ferns.webp" srcset="thumb/26_moss-log-ferns.webp 960w, img/26_moss-log-ferns.webp 1920w" sizes="(max-width: 680px) 50vw, 40vw" alt="Moss-covered log with cork and ferns behind" loading="lazy" decoding="async" draggable="false"></button>
+    </div>
+  </section>
+
+  <section class="chapter" aria-labelledby="c3">
+    <header class="ch-head"><h2 id="c3">The Watchtower</h2><p>A lookout lost in ferns, on a desk.</p></header>
+    <div class="g">
+      <button class="ph case" type="button" data-full="img/t98_img_4898.webp" style="--x:1/span 6;--y:1/span 8;--a:3/4"><img src="thumb/t98_img_4898.webp" srcset="thumb/t98_img_4898.webp 960w, img/t98_img_4898.webp 1280w" sizes="(max-width: 680px) 100vw, 50vw" alt="Glass jar with a stilted watchtower among ferns, on a wooden base" loading="lazy" decoding="async" draggable="false"></button>
+      <button class="ph" type="button" data-full="img/t94_img_4894.webp" style="--x:7/span 6;--y:1/span 4;--a:3/2"><img src="thumb/t94_img_4894.webp" srcset="thumb/t94_img_4894.webp 960w, img/t94_img_4894.webp 1920w" sizes="(max-width: 680px) 100vw, 50vw" alt="Watchtower in a fern thicket" loading="lazy" decoding="async" draggable="false"></button>
+      <button class="ph" type="button" data-full="img/t92_img_4892.webp" style="--x:7/span 6;--y:5/span 4;--a:3/2;--o:50% 22%"><img src="thumb/t92_img_4892.webp" srcset="thumb/t92_img_4892.webp 960w, img/t92_img_4892.webp 1280w" sizes="(max-width: 680px) 100vw, 50vw" alt="Thatched watchtower roof, close" loading="lazy" decoding="async" draggable="false"></button>
+    </div>
+  </section>
+
+  <section class="chapter" aria-labelledby="c4">
+    <header class="ch-head"><h2 id="c4">The Courtyard</h2><p>Stillness, in a corner of the house.</p></header>
+    <div class="g">
+      <button class="ph byobu" type="button" data-full="img/55_courtyard-wide-shoji.webp" style="--x:1/span 12;--y:1/span 7;--a:16/9">
+        <span><img src="thumb/55_courtyard-wide-shoji.webp" srcset="thumb/55_courtyard-wide-shoji.webp 960w, img/55_courtyard-wide-shoji.webp 1920w" sizes="100vw" alt="Moss courtyard with small lantern, between shoji panels" loading="lazy" decoding="async" draggable="false"></span>
+        <span style="--i:1"><img src="thumb/55_courtyard-wide-shoji.webp" srcset="thumb/55_courtyard-wide-shoji.webp 960w, img/55_courtyard-wide-shoji.webp 1920w" sizes="100vw" alt="" loading="lazy" decoding="async" draggable="false"></span>
+        <span style="--i:2"><img src="thumb/55_courtyard-wide-shoji.webp" srcset="thumb/55_courtyard-wide-shoji.webp 960w, img/55_courtyard-wide-shoji.webp 1920w" sizes="100vw" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      </button>
+      <button class="ph" type="button" data-full="img/56_stone-lantern-moss.webp" style="--x:1/span 4;--y:8/span 3"><img src="thumb/56_stone-lantern-moss.webp" srcset="thumb/56_stone-lantern-moss.webp 960w, img/56_stone-lantern-moss.webp 1920w" sizes="(max-width: 680px) 100vw, 33vw" alt="Stone lantern on mossy rocks" loading="lazy" decoding="async" draggable="false"></button>
+      <button class="ph" type="button" data-full="img/52_rock-garden-shoji.webp" style="--x:5/span 4;--y:8/span 3;--m:1;--a:3/4"><img src="thumb/52_rock-garden-shoji.webp" srcset="thumb/52_rock-garden-shoji.webp 960w, img/52_rock-garden-shoji.webp 1920w" sizes="(max-width: 680px) 50vw, 33vw" alt="Rock garden beside a shoji panel, timber sill" loading="lazy" decoding="async" draggable="false"></button>
+      <button class="ph" type="button" data-full="img/47_trunk-through-shoji.webp" style="--x:9/span 4;--y:8/span 3;--m:1;--a:3/4;--o:35% 50%"><img src="thumb/47_trunk-through-shoji.webp" srcset="thumb/47_trunk-through-shoji.webp 960w, img/47_trunk-through-shoji.webp 1920w" sizes="(max-width: 680px) 50vw, 33vw" alt="Trunk and ferns framed by a shoji edge" loading="lazy" decoding="async" draggable="false"></button>
+    </div>
+  </section>
+
+  <section class="chapter" aria-labelledby="c5">
+    <header class="ch-head"><h2 id="c5">The Ruin</h2><p>A wall the forest is slowly taking back.</p></header>
+    <div class="g">
+      <button class="ph mat" type="button" data-full="img/b45_img_4945.webp" style="--x:1/span 8;--y:1/span 5;--a:3/2;--o:50% 100%"><img src="thumb/b45_img_4945.webp" srcset="thumb/b45_img_4945.webp 960w, img/b45_img_4945.webp 1920w" sizes="(max-width: 680px) 100vw, 66vw" alt="Crumbling brick wall with moss and roots" loading="lazy" decoding="async" draggable="false"></button>
+      <button class="ph mat" type="button" data-full="img/b48_img_4948.webp" style="--x:9/span 4;--y:1/span 5;--m:1;--a:2/3"><img src="thumb/b48_img_4948.webp" srcset="thumb/b48_img_4948.webp 960w, img/b48_img_4948.webp 1280w" sizes="(max-width: 680px) 50vw, 33vw" alt="Brick-wall terrarium lit from above, the whole tank" loading="lazy" decoding="async" draggable="false"></button>
+      <button class="ph mat" type="button" data-full="img/b56_img_4956.webp" style="--x:1/span 6;--y:6/span 4;--m:1;--a:2/3;--o:100% 50%"><img src="thumb/b56_img_4956.webp" srcset="thumb/b56_img_4956.webp 960w, img/b56_img_4956.webp 1920w" sizes="(max-width: 680px) 50vw, 50vw" alt="Pale roots against a soft-focus brick wall" loading="lazy" decoding="async" draggable="false"></button>
+      <button class="ph mat" type="button" data-full="img/b43_img_4943.webp" style="--x:7/span 6;--y:6/span 4;--a:3/2"><img src="thumb/b43_img_4943.webp" srcset="thumb/b43_img_4943.webp 960w, img/b43_img_4943.webp 1920w" sizes="(max-width: 680px) 100vw, 50vw" alt="Moss and fallen bricks along the foot of the wall" loading="lazy" decoding="async" draggable="false"></button>
+    </div>
+  </section>
+
+  <section class="chapter" aria-labelledby="c6">
+    <header class="ch-head"><h2 id="c6">Up close</h2><p>Look closer. It is all alive.</p></header>
+    <div class="g">
+      <button class="ph round" type="button" data-full="img/39_red-fittonia-macro.webp" style="--m:1;--a:1/1;--o:58% 50%"><img src="thumb/39_red-fittonia-macro.webp" alt="Red-veined leaf on moss, blue bokeh" loading="lazy" decoding="async" draggable="false"></button>
+      <button class="ph round" type="button" data-full="img/33_purple-flower-macro.webp" style="--m:1;--a:1/1;--o:56% 50%"><img src="thumb/33_purple-flower-macro.webp" alt="Purple flower over a patterned leaf, bokeh" loading="lazy" decoding="async" draggable="false"></button>
+      <button class="ph round" type="button" data-full="img/34_fern-fiddleheads.webp" style="--m:1;--a:1/1;--o:45% 50%"><img src="thumb/34_fern-fiddleheads.webp" alt="Unfurling fern fronds" loading="lazy" decoding="async" draggable="false"></button>
+      <button class="ph round" type="button" data-full="img/24_hydrocotyle-moss-macro.webp" style="--m:1;--a:1/1"><img src="thumb/24_hydrocotyle-moss-macro.webp" alt="Pennywort and moss on wet rock" loading="lazy" decoding="async" draggable="false"></button>
+      <button class="ph round" type="button" data-full="img/03_moss-branch-bokeh.webp" style="--m:1;--a:1/1;--o:60% 50%"><img src="thumb/03_moss-branch-bokeh.webp" alt="Mossy branch against a dark bokeh background" loading="lazy" decoding="async" draggable="false"></button>
+      <button class="ph round" type="button" data-full="img/02_mossy-wood-epiphyte-closeup.webp" style="--m:1;--a:1/1"><img src="thumb/02_mossy-wood-epiphyte-closeup.webp" alt="Moss-covered wood with small epiphytes and pennywort" loading="lazy" decoding="async" draggable="false"></button>
+      <button class="ph round" type="button" data-full="img/21_waterfall-rock-detail.webp" style="--m:1;--a:1/1"><img src="thumb/21_waterfall-rock-detail.webp" alt="Water running over carved rock, small pot at left" loading="lazy" decoding="async" draggable="false"></button>
+      <button class="ph round" type="button" data-full="img/50_moss-cushion-macro.webp" style="--m:1;--a:1/1"><img src="thumb/50_moss-cushion-macro.webp" alt="Moss cushion, half in shadow" loading="lazy" decoding="async" draggable="false"></button>
+    </div>
+  </section>
+
+  <section class="chapter" aria-labelledby="c7">
+    <header class="ch-head"><h2 id="c7">At the bench</h2><p>Every strand placed by hand.</p></header>
+    <div class="g strip">
+      <button class="ph" type="button" data-full="img/05_cork-bark-in-glass-cylinder.webp" style="--m:1"><img src="thumb/05_cork-bark-in-glass-cylinder.webp" alt="Cork bark set in an empty glass cylinder on the bench" loading="lazy" decoding="async" draggable="false"></button>
+      <button class="ph" type="button" data-full="img/16_tweezers-tying-moss-on-log.webp" style="--m:1"><img src="thumb/16_tweezers-tying-moss-on-log.webp" alt="Tweezers fixing moss onto a log" loading="lazy" decoding="async" draggable="false"></button>
+      <button class="ph" type="button" data-full="img/12_hand-pressing-substrate.webp" style="--m:1"><img src="thumb/12_hand-pressing-substrate.webp" alt="Fingers pressing substrate into the build" loading="lazy" decoding="async" draggable="false"></button>
+      <button class="ph" type="button" data-full="img/19_rotary-tool-carving-branch.webp" style="--m:1"><img src="thumb/19_rotary-tool-carving-branch.webp" alt="Rotary tool carving a branch, purple light" loading="lazy" decoding="async" draggable="false"></button>
+    </div>
+  </section>
+
+  <section class="chapter" aria-label="Begin a commission">
+    <div class="invite">
+      <img src="thumb/37_tall-tank-framed.webp" srcset="thumb/37_tall-tank-framed.webp 960w, img/37_tall-tank-framed.webp 1920w" sizes="(max-width: 680px) 100vw, 72vw" alt="" loading="lazy" decoding="async" draggable="false">
+      <div>
+        <h2>Yours would be <em>the only one like it.</em></h2>
+        <div class="acts">
+          <a class="go" href="../commission/">Begin a commission</a>
+          <a class="wa" href="https://wa.me/919990441525?text=Hello%20Anuj%2C%20I%27d%20like%20to%20talk%20about%20a%20forest%20for%20my%20space." target="_blank" rel="noopener noreferrer">Speak to Anuj on WhatsApp ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="wrap">
@@ -198,13 +247,13 @@ footer nav { display: flex; gap: 24px; }
 </dialog>
 
 <script>
-// no right-click / drag-to-save on images
-for (const el of [document.querySelector('.grid'), document.querySelector('dialog')]) {
-  el.addEventListener('contextmenu', e => e.preventDefault());
-  el.addEventListener('dragstart', e => e.preventDefault());
-}
+// No right-click, drag or save-page on the photos. A screenshot can't be stopped; the watermark covers that.
+const guard = e => { if (e.target.closest('main, dialog')) e.preventDefault(); };
+document.addEventListener('contextmenu', guard);
+document.addEventListener('dragstart', guard);
+document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') e.preventDefault(); });
 
-const tiles = [...document.querySelectorAll('.grid button')];
+const tiles = [...document.querySelectorAll('.ph')];
 const box = document.querySelector('dialog'), big = box.querySelector('img'), cap = box.querySelector('p');
 let at = 0;
 function show(i) {
@@ -213,7 +262,10 @@ function show(i) {
   big.src = tiles[at].dataset.full; big.alt = alt;
   cap.textContent = `${alt} · ${at + 1} / ${tiles.length}`;
 }
-tiles.forEach((t, i) => t.addEventListener('click', () => { show(i); box.showModal(); }));
+tiles.forEach((t, i) => {
+  t.setAttribute('aria-label', 'View: ' + t.querySelector('img').alt);
+  t.addEventListener('click', () => { show(i); box.showModal(); });
+});
 box.querySelector('.prev').onclick = () => show(at - 1);
 box.querySelector('.next').onclick = () => show(at + 1);
 box.querySelector('.close').onclick = () => box.close();
