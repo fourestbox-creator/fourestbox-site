@@ -1,0 +1,52 @@
+/* The closing invitation and the frosted footer, shared by every page.
+   The invitation pins to the screen over a tank photo and shrinks into a card as you scroll;
+   the footer then slides up over it and frosts what it covers. */
+.finale { --ff-gutter: clamp(16px, 4vw, 80px); position: relative; margin-top: clamp(96px, 9vw, 152px); font-family: Lufga, "Google Sans", system-ui, sans-serif; color: #f6f4ee; view-timeline: --finale; view-timeline-inset: 0; }
+.finale-card { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; overflow: hidden; }
+.finale-media { position: relative; overflow: hidden; background: #000; animation: ff-shrink linear both; animation-timeline: --finale; animation-range: contain 0vh contain 45vh; will-change: clip-path; }
+.finale-media > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+.finale-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 0, 0, .85), rgba(0, 0, 0, .25) 55%, transparent); }
+.finale-copy { position: absolute; z-index: 1; inset: 0 auto 0 0; display: grid; align-content: start; padding-top: clamp(48px, 8vh, 112px); justify-items: start; gap: 32px; padding-inline: clamp(32px, 6vw, 112px); max-width: 860px; }
+.finale-copy h2 { margin: 0; font-weight: 500; font-size: clamp(34px, 3.8vw, 60px); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
+.finale-copy h2 em { font-style: normal; color: #efd9a6; }
+.finale-copy p { margin: 0; color: #d6d4ce; font-size: 18px; max-width: 36ch; }
+.ff-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+.ff-go { display: inline-flex; align-items: center; height: 52px; padding: 0 28px; border-radius: 999px; background: #efd9a6; color: #0f100e; font-weight: 500; font-size: 16px; text-decoration: none; }
+.ff-wa { color: #d6d4ce; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+.ff-wa:hover { color: #f6f4ee; }
+.ff-spacer { height: 45vh; }
+/* clip, not margin: the card's shape changes without re-laying out the page on every frame */
+@keyframes ff-shrink {
+  from { clip-path: inset(0 0 0 0 round 0); }
+  to { clip-path: inset(var(--ff-top, 12px) var(--ff-gutter) 18vh var(--ff-gutter) round 28px); }
+}
+@supports not (animation-timeline: view()) { .finale-media { clip-path: inset(var(--ff-top, 12px) var(--ff-gutter) 18vh var(--ff-gutter) round 28px); } }
+
+/* the footer: frosted glass over the pinned photo */
+.ff { position: relative; z-index: 2; background: rgba(15, 16, 14, .62); -webkit-backdrop-filter: blur(28px) saturate(1.15); backdrop-filter: blur(28px) saturate(1.15); border-top: 1px solid rgba(246, 244, 238, .16); padding: 64px var(--ff-gutter) 32px; font-size: 15px; }
+.ff a:not(.ff-go) { color: inherit; text-decoration: none; }
+.ff-in { max-width: 1760px; margin-inline: auto; }
+/* links on top, small; then the name, as large as the page allows, with the mark at the far right */
+.ff-top { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr) auto; gap: 24px; align-items: start; }
+.ff-lede { margin: 0; max-width: 28ch; color: #b5b4af; font-size: 14px; line-height: 1.5; }
+.ff-links { display: contents; }
+.ff-links h3 { margin: 0 0 14px; font-size: 13px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: #f6f4ee; }
+.ff-links ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; color: #b5b4af; }
+.ff-links a:hover, .ff-legal a:hover { color: #f6f4ee; }
+.ff-top .ff-go { height: 44px; padding: 0 22px; font-size: 15px; white-space: nowrap; }
+.ff-brand { margin-top: clamp(56px, 8vw, 120px); display: grid; grid-template-columns: 6.46fr 1fr; gap: clamp(16px, 2.4vw, 40px); align-items: end; }
+.ff-brand a, .ff-brand img { display: block; width: 100%; height: auto; }
+.ff-legal { margin-top: clamp(28px, 3vw, 44px); padding-top: 20px; border-top: 1px solid rgba(246, 244, 238, .12); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; color: #b5b4af; font-size: 13px; }
+@media (max-width: 760px) {
+  .finale-copy { padding-inline: 28px; padding-top: 72px; }
+  .finale-media > img { object-position: 30% 50%; }
+  .finale-media::after { background: linear-gradient(180deg, rgba(0, 0, 0, .88) 15%, rgba(0, 0, 0, .15) 75%); }
+  .ff { padding-top: 48px; }
+  .ff-top { grid-template-columns: 1fr 1fr; row-gap: 32px; }
+  .ff-lede { grid-column: 1 / -1; }
+  .ff-top .ff-go { grid-column: 1 / -1; justify-self: start; }
+  .ff-brand { margin-top: 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .finale-media { animation: none; clip-path: inset(var(--ff-top, 12px) var(--ff-gutter) 18vh var(--ff-gutter) round 28px); } }
+@media print { .finale { display: none; } }

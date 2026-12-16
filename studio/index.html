@@ -251,6 +251,98 @@ html { scroll-padding-top: 88px; }
 .site-nav .venom-btn { height: 44px; padding: 0 24px; font-size: 15px; }
 .venom-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
 
+/* 4b. how it works: a sticky list ---------------------------------------- */
+/* laid out like the reference, at the page's full width like every other section: steps on the left, a large photo on the right */
+.journey { padding: 0; min-height: 100vh; min-height: 100svh; }
+.j-pin { position: relative; min-height: 100vh; min-height: 100svh; display: grid; align-items: center; padding-top: 88px; }
+.j-box { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap); row-gap: clamp(32px, 6vh, 64px); align-items: stretch; }
+.j-head { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+.j-head h2 { font-family: "Hijrnotes", cursive; font-weight: 400; font-size: clamp(64px, 6.4vw, 104px); line-height: 1; letter-spacing: 0; color: var(--accent); }
+.j-list { grid-column: 1 / span 5; position: relative; list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
+.j-list button { all: unset; cursor: pointer; display: grid; grid-template-columns: 8px 30px 1fr; align-items: baseline; column-gap: 12px; }
+.j-list button:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 4px; }
+.j-dot { width: 7px; height: 7px; align-self: center; } /* a slot; the one dot below glides between them */
+.j-mark { position: absolute; left: 0; top: 0; width: 7px; height: 7px; background: var(--accent); translate: 0 var(--y, 0px); transition: translate .5s cubic-bezier(.65, 0, .25, 1); pointer-events: none; }
+.j-n { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.j-t { font-size: clamp(22px, 2vw, 32px); font-weight: 500; letter-spacing: -.01em; line-height: 1.2; color: var(--fg); }
+.j-list p { margin: 10px 0 0 20px; max-width: 36ch; color: var(--muted); font-size: 17px; line-height: 1.5; }
+.j-list li { opacity: .32; transition: opacity .5s; }
+.j-list li.on { opacity: 1; }
+.j-media { grid-column: 6 / -1; position: relative; height: clamp(320px, 100svh - 350px, 720px); border-radius: var(--r); overflow: hidden; background: var(--panel); }
+/* each photo slides up over the one before it; going back, it slides down again */
+.j-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: var(--i);
+  clip-path: inset(100% 0 0 0); translate: 0 14%; transition: clip-path .9s cubic-bezier(.7, 0, .2, 1), translate .9s cubic-bezier(.7, 0, .2, 1);
+  pointer-events: none; -webkit-user-drag: none; user-select: none; }
+.j-media img.on, .j-media img.past { clip-path: inset(0); translate: none; }
+@media (max-width: 1100px) and (min-width: 681px) { .j-list { grid-column: 1 / span 6; } .j-media { grid-column: 7 / -1; } }
+@media (max-width: 680px) {
+  .j-pin { padding-top: 64px; padding-bottom: 40px; align-items: start; }
+  .j-box { padding-top: 24px; row-gap: 20px; }
+  .j-head { grid-column: 1 / -1; } .j-head h2 { font-size: 56px; }
+  .j-media { grid-column: 1 / -1; grid-row: 2; height: auto; aspect-ratio: 16 / 9; }
+  .j-list { grid-column: 1 / -1; grid-row: 3; gap: 16px; }
+  .j-t { font-size: 19px; }
+  .j-list p { margin: 4px 0 0 20px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .j-media img, .j-list li, .j-mark { transition: none; } }
+
+/* 4c. up close ------------------------------------------------------------- */
+.detail { padding: 0; height: 100vh; height: 100svh; position: relative; overflow: hidden; display: grid; grid-template-rows: auto 1fr; padding-top: calc(88px + clamp(24px, 5vh, 56px)); text-align: center; view-timeline: --detail; }
+.detail { padding-top: calc(88px + clamp(56px, 12vh, 128px)); }
+.d-copy { position: relative; z-index: 1; display: grid; justify-items: center; gap: 14px; }
+.d-lead { font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.detail h2 { font-size: clamp(40px, 5vw, 80px); max-width: 18ch; text-wrap: balance; }
+/* the whole courtyard frame, zoomed past the screen panel and sill; darkened only where it needs to be:
+   under the words, at the top and foot, and softly at the sides, so it reads as light falling on the moss */
+.d-photo > div { position: absolute; inset: 0; transform: scale(1.5); transform-origin: 34% 48%; }
+.d-photo { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  -webkit-mask: linear-gradient(to bottom, transparent 6%, rgba(0,0,0,.55) 26%, #000 46%, #000 70%, rgba(0,0,0,.6) 84%, transparent 97%), linear-gradient(to right, transparent 1%, #000 18%, #000 82%, transparent 99%);
+  -webkit-mask-composite: source-in; mask: linear-gradient(to bottom, transparent 6%, rgba(0,0,0,.55) 26%, #000 46%, #000 70%, rgba(0,0,0,.6) 84%, transparent 97%), linear-gradient(to right, transparent 1%, #000 18%, #000 82%, transparent 99%); mask-composite: intersect; }
+.d-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%;
+  pointer-events: none; -webkit-user-drag: none; user-select: none; animation: d-near linear both; animation-timeline: --detail; animation-range: entry 0% contain 50%; }
+/* a soft shade behind the words, and a little on the dark rocks to the left */
+.d-photo::before { content: ""; position: absolute; inset: 0; z-index: 1;
+  background: radial-gradient(48% 30% at 50% 24%, rgba(15, 16, 14, .78), rgba(15, 16, 14, .35) 55%, transparent 80%), radial-gradient(38% 60% at 6% 62%, rgba(15, 16, 14, .5), transparent 75%); }
+@keyframes d-near { from { scale: .92; opacity: .2; } to { scale: 1; opacity: 1; } }
+@media (max-width: 680px) {
+  .detail { padding-top: 136px; }
+  .d-lead { font-size: 13px; }
+  .detail h2 { font-size: 38px; }
+  .d-photo > div { transform: scale(1.15); transform-origin: 56% 52%; }
+  .d-photo img { object-position: 56% 50%; }
+}
+@media (prefers-reduced-motion: reduce) { .d-photo img { animation: none; } }
+/* the text arrives once the section is in view: the small line opens out, then the heading rises word by word,
+   and the leaf pulls from soft to sharp focus, as if you had stepped up to the glass */
+.dw { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .08em; margin-bottom: -.08em; }
+.dw > span { display: inline-block; translate: 0 105%; transition: translate .9s cubic-bezier(.2, .7, .2, 1) calc(.35s + var(--d) * 70ms); }
+.d-lead { opacity: 0; letter-spacing: .42em; transition: opacity 1.2s ease, letter-spacing 1.6s cubic-bezier(.2, .7, .2, 1); }
+.detail.in .d-lead { opacity: 1; letter-spacing: .16em; }
+.detail.in .dw > span { translate: none; }
+.detail em .dw > span { transition-duration: 1.1s; }
+.d-photo img { filter: blur(14px) saturate(.7) brightness(.8); transition: filter 2.4s cubic-bezier(.3, 0, .2, 1) 1s; }
+.detail.in .d-photo img { filter: none; }
+.d-photo::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(36% 30% at 62% 58%, rgba(239, 217, 166, .07), transparent 70%); opacity: 0; z-index: 2; transition: opacity 2s ease 2s; }
+.detail.in .d-photo::after { opacity: 1; }
+@keyframes d-breathe { from { transform: scale(1); } to { transform: scale(1.05); } }
+.detail.in .d-photo img { animation: d-near linear both, d-breathe 14s ease-in-out 3.4s infinite alternate; animation-timeline: --detail, auto; animation-range: entry 0% contain 50%, normal; }
+@media (prefers-reduced-motion: reduce) {
+  .dw > span, .d-lead, .d-photo img, .d-photo::after { transition: none; }
+  .detail.in .d-photo img { animation: none; }
+}
+
+/* what we believe, now on the close-up page: low on the left, over the dark foot of the photo, one line at a time */
+.d-beliefs { position: absolute; z-index: 1; left: 0; right: 0; bottom: clamp(40px, 9vh, 104px); text-align: left; pointer-events: none; }
+.d-beliefs .b-lines { max-width: min(760px, 62%); }
+.d-beliefs .b-say { font-size: clamp(30px, min(3.2vw, 5.2svh), 56px); font-weight: 500; }
+.d-beliefs .b-sub { margin-top: 18px; font-size: 18px; color: #d6d4ce; }
+@media (max-width: 680px) {
+  .d-beliefs { bottom: 40px; }
+  .d-beliefs .b-lines { max-width: none; }
+  .d-beliefs .b-say { font-size: 28px; }
+  .d-beliefs .b-sub { font-size: 15px; margin-top: 12px; }
+}
 /* footer ----------------------------------------------------------------- */
 body > footer { padding-block: 96px 40px; border-top: 1px solid var(--line); }
 .foot { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: var(--gap); }
@@ -276,11 +368,6 @@ body > footer { padding-block: 96px 40px; border-top: 1px solid var(--line); }
 .worries p { color: var(--muted); font-size: 16px; padding-left: 20px; border-left: 1px solid var(--accent); }
 
 /* 5b. architects band */
-.band { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); align-items: center; padding: 48px; border: 1px solid var(--line); border-radius: var(--r); }
-.band h2 { font-size: clamp(32px, 3.6vw, 48px); margin-top: 16px; }
-.band ul { list-style: none; padding: 0; display: grid; gap: 0; }
-.band li { padding-block: 18px; border-top: 1px solid var(--line); color: var(--muted); }
-.band li:first-child { border-top: 0; }
 
 
 /* 3b. it matures: full-bleed clip, edges dissolved into the page */
@@ -317,45 +404,18 @@ body > footer { padding-block: 96px 40px; border-top: 1px solid var(--line); }
 .note .belief p { text-wrap: pretty; }
 .note .belief strong { font-weight: 500; color: var(--accent); }
 .note .sign { margin-top: auto; padding-top: 24px; border-top: 1px solid var(--line); display: grid; justify-items: start; max-width: 52ch; width: 100%; }
-.note .sig { font-family: "Hijrnotes", cursive; font-size: 46px; line-height: 1; letter-spacing: 0; color: var(--fg); margin-bottom: 18px; }
-.note .sign b { font-weight: 500; font-size: 17px; }
-.note .sign span:not(.sig) { font-size: 14px; color: var(--muted); }
+.note .sig { font-family: "Hijrnotes", cursive; font-size: 46px; line-height: 1; letter-spacing: 0; color: var(--fg); }
+.note .sign .role { font-size: 15px; color: var(--muted); letter-spacing: .01em; margin-bottom: 14px; }
 /* short laptop screens (1366×768, 1280×800): the whole letter still fits under the menu when the page steps to it */
 @media (max-height: 860px) and (min-width: 681px) {
   .note-letter { padding: 36px 44px; gap: 22px; }
   .note blockquote { font-size: clamp(28px, 2.6vw, 36px); }
   .note .belief { font-size: 16px; gap: 12px; }
   .note .sign { padding-top: 18px; }
-  .note .sig { font-size: 40px; margin-bottom: 14px; }
+  .note .sig { font-size: 40px; }
 }
 /* what we believe: one sentence at one size. Every line starts with the handwritten "We believe"; only the one
    on screen shows it, so it never moves while the words after it change */
-.believe { position: relative; overflow: hidden; height: 100vh; height: 100svh; min-height: 560px; display: flex; align-items: center; padding-block: 72px 0; }
-.believe .wrap { position: relative; z-index: 1; align-self: stretch; display: flex; flex-direction: column; padding-top: clamp(24px, 11vh - 40px, 120px); } /* the sentence sits high, leaving the space under the dial's pointer for its caption */
-/* the dial (dial.js) fills the whole page, edge to edge like the film and Two worlds: the screen shows 1.44 dial
-   radii top to bottom, so the circle runs off the top and bottom of the screen itself. Its centre is 0.19 radii past
-   the right edge. Everything that sits against it is placed from its radius on screen, --R:
-   the rim (9 o'clock, where the pointer is) is 0.81 R in from the right edge, the bezel's outer edge 0.888 R. */
-.believe { --R: calc(100svh / 1.44); }
-.dial { position: absolute; inset: 0; mix-blend-mode: lighten; pointer-events: none; }
-.dial canvas, .d-still { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.d-still { object-fit: contain; object-position: right center; }   /* the Blender still: same framing, right-aligned */
-/* the sentence never runs under the dial: its column ends short of the bezel */
-.b-lines { max-width: min(64%, 100vw - 2 * var(--gutter) - var(--R) * .888 - 48px); }
-.dial.live .d-still { display: none; }
-/* the pointer: a butter glow on the rim at nine o'clock, like the glow on the slider */
-.d-mark { position: absolute; z-index: 3; right: calc(var(--R) * .81 - 24px); top: 50%; width: 48px; height: 90px; translate: 0 -50%; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(239, 217, 166, .5), rgba(239, 217, 166, .1) 60%, transparent); filter: blur(4px); }
-.d-mark::after { content: ""; position: absolute; left: 30%; top: 50%; width: 30%; height: 2px; translate: 0 -50%; background: var(--accent); border-radius: 2px; box-shadow: 0 0 10px var(--accent); }
-.believe { background: radial-gradient(40vw 50vh at 100% 52%, rgba(239, 217, 166, .07), transparent 70%); }
-/* the readout: a caption hung off the dial's left edge, just below the pointer, right-aligned to the bezel */
-.readout { position: absolute; z-index: 2; top: calc(50% + 60px); right: calc(var(--R) * .888 + 24px);
-  width: 280px; padding-top: 14px; border-top: 1px solid var(--line); text-align: right; }
-.r-label { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
-.readout ol { list-style: none; padding: 0; margin: 10px 0 0; display: grid; }
-.readout li { grid-area: 1 / 1; font-size: 18px; line-height: 1.4; letter-spacing: -.005em; color: var(--fg);
-  opacity: 0; translate: 0 8px; transition: opacity .5s, translate .7s cubic-bezier(.22, 1, .36, 1); }
-.readout li.on { opacity: 1; translate: none; transition-delay: .45s; }   /* lands just after the dial settles */
 .b-say, .b-sub { text-shadow: 0 2px 28px rgba(15, 16, 14, .75); }
 .b-lines { display: grid; }
 .b-line { grid-area: 1 / 1; }
@@ -372,33 +432,10 @@ body > footer { padding-block: 96px 40px; border-top: 1px solid var(--line); }
 .b-line.on .b-sub { opacity: 1; transition-delay: .6s; }
 .b-sub b { font-weight: 500; color: var(--accent); }
 /* the four steps: small, one under the other, joined by a hairline like a path */
-.b-steps { margin: auto 0 0; padding: 32px 0 clamp(32px, 7svh, 88px); } /* pushed to the foot of the screen */
-.b-steps-h { font-family: "Hijrnotes", cursive; font-size: 40px; line-height: 1; color: var(--accent); margin-bottom: 40px; }
-.b-steps ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
-.b-steps li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; width: min(30em, 34vw); } /* one width for all four: each step is the same block, moved along */
-.b-steps li + li { margin-left: 28px; } .b-steps li + li + li { margin-left: 56px; } .b-steps li:nth-child(4) { margin-left: 84px; } /* each step a stair further in */
-.b-steps .n { font-size: 13px; line-height: 21px; color: var(--accent); font-variant-numeric: tabular-nums; }
-.b-steps h3 { font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--fg); line-height: 21px; }
-.b-steps li p { margin-top: 2px; font-size: 14px; line-height: 1.45; color: var(--muted); }
-@media (max-height: 780px) and (min-width: 681px), (max-width: 1100px) and (min-width: 681px) { .b-steps { display: none; } } /* short or tablet-width screens: no room beside the dial */
 @media (prefers-reduced-motion: reduce) { .b-say .w > span { transition: none; } }
 @media (max-width: 680px) {
   .b-say { font-size: 36px; }
-  .believe { align-items: flex-start; padding-top: 112px; }
-  .b-lines { max-width: none; }
-  /* phones: stacked, never overlapping. Sentence, readout, then the dial below them on the right */
-  .believe { height: auto; min-height: 100svh; flex-direction: column; align-items: stretch; }
-  .believe .wrap { width: calc(100% - 2 * var(--gutter)); padding-top: 0; }
-  .believe { --R: calc(56svh / 1.44); }
-  .dial { position: relative; inset: auto; order: 2; align-self: flex-end; height: 56svh; aspect-ratio: 1000 / 1556; margin-top: 24px; }
-  .dial canvas, .d-still { -webkit-mask: linear-gradient(transparent, #000 18%, #000 82%, transparent); mask: linear-gradient(transparent, #000 18%, #000 82%, transparent); }   /* no hard cut: the dial comes out of the dark */
-  .readout { position: static; order: 3; width: auto; margin: 16px var(--gutter) 0; text-align: left; }
   .b-sub { font-size: 17px; margin-top: 20px; }
-  .believe .wrap { display: contents; } /* lets the steps go after the dial */
-  .b-lines { order: 1; margin-inline: var(--gutter); }
-  .b-steps { order: 4; max-width: none; margin: 40px var(--gutter) 0; padding: 0 0 56px; }
-  .b-steps li { width: auto; }
-  .b-steps li + li { margin-left: 14px; } .b-steps li + li + li { margin-left: 28px; } .b-steps li:nth-child(4) { margin-left: 42px; }
 }
 
 
@@ -406,7 +443,6 @@ body > footer { padding-block: 96px 40px; border-top: 1px solid var(--line); }
   .nots-wrap { grid-template-columns: 1fr; gap: 40px; }
   .solve { grid-template-columns: 1fr; gap: 40px; }
   .solve-head { position: static; }
-  .band { grid-template-columns: 1fr; gap: 32px; padding: 32px; }
 }
 @media (max-width: 680px) {
   .grow { display: block; height: auto; min-height: 0; padding-block: 72px 48px; }
@@ -419,7 +455,6 @@ body > footer { padding-block: 96px 40px; border-top: 1px solid var(--line); }
   .offer p { font-size: 14px; }
   .nots { grid-template-columns: 1fr; }
   .worries li { grid-template-columns: 1fr; gap: 12px; padding-block: 24px; }
-  .band { padding: 24px; }
   .note { min-height: 0; }
   .note-photo { position: relative; max-width: none; aspect-ratio: 2 / 3; }
   .note-photo img { object-position: 50% 0; -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); }
@@ -582,10 +617,62 @@ body > footer { padding-block: 96px 40px; border-top: 1px solid var(--line); }
 }
 .wordmark img, img.wordmark { display: block; height: 32px; width: auto; } .legal img.wordmark, footer img.wordmark { height: 24px; opacity: .6; } .logo-mark { width: 48px; height: 48px; } @media (max-width: 680px) { .site-nav .wordmark img { height: 26px; } }
 </style>
+<style>
+/* preloader: the studio's pieces come up on a dark screen, then it dives into the moss that opens the film.
+   First visit of a session only; skipped with reduced motion. */
+.pre { position: fixed; inset: 0; z-index: 100; background: #0f100e; overflow: hidden; display: grid; place-items: center; }
+.pre-grid { display: grid; grid-template-columns: repeat(5, var(--t)); gap: var(--pg); --t: 19vw; --pg: 1.6vw; transform-origin: 50% 50%; }
+.pre-grid i { aspect-ratio: 16 / 10; border-radius: 6px; background: #191a17 center / cover; opacity: 0; scale: .86; transition: opacity .5s, scale .7s cubic-bezier(.2, .7, .2, 1); }
+.pre-grid i.on { opacity: 1; scale: 1; }
+.pre-grid i:nth-child(8) { background-image: url(../zoom/img/macro.webp); }
+@media (max-aspect-ratio: 1/1) { .pre-grid { --t: 34vw; --pg: 3vw; } }
+html.preloading { overflow: hidden; }
+</style>
+<link rel="stylesheet" href="../brand/finale.css">
+<style>.finale { --ff-top: 100px; } @media (max-width: 680px) { .finale { --ff-top: 76px; } }
+/* the note, full screen and edge to edge: the photo fills the right and fades into the dark */
+.finale.note-end { margin-top: 0; padding: 0; }
+.finale.note-end .finale-media { background: var(--bg); }
+.finale.note-end .finale-media::after { content: none; }
+.finale.note-end .note { height: 100%; min-height: 0; border: 0; border-radius: 0; }
+.finale.note-end .note-photo { aspect-ratio: auto; width: 66%; max-width: none; }
+.finale.note-end .note-letter { height: 100%; padding: calc(88px + clamp(24px, 6vh, 72px)) clamp(32px, 6vw, 112px) clamp(40px, 9vh, 96px); justify-content: center; }
+.finale.note-end .note .sign { margin-top: 8px; }
+@media (max-width: 680px) { /* phones: the note is taller than the screen, so it scrolls as a page and the footer follows it */
+  .finale.note-end .finale-card { position: relative; height: auto; }
+  .finale.note-end .finale-media { animation: none; clip-path: none; }
+  .finale.note-end .ff-spacer { display: none; }
+  .finale.note-end .note-letter { height: auto; padding: 0 24px 56px; }
+}
+</style>
 <link rel="icon" href="../brand/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../brand/apple-touch-icon.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "ProfessionalService", "@id": "https://fourestbox.com/#studio", "name": "fourestbox", "url": "https://fourestbox.com/studio/", "image": "https://fourestbox.com/brand/share.jpg", "logo": "https://fourestbox.com/brand/mark-light.svg", "description": "Private studio designing and building naturalistic living landscapes for luxury homes and commercial spaces in India.", "founder": {"@type": "Person", "name": "Anuj Thakur"}, "foundingDate": "2020", "priceRange": "₹₹₹₹", "areaServed": {"@type": "Country", "name": "India"}, "knowsAbout": ["Paludarium", "Terrarium", "Vivarium", "Moss wall", "Living wall", "Vertical garden", "Biophilic design", "Luxury interior landscaping", "Indoor pond", "Koi pond", "Indoor waterfall", "Natural swimming pool", "Natural pond", "Terrace garden", "Landscape design", "Rainforest landscape", "Arid landscape"], "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Bespoke paludariums and terrariums"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Moss and living walls"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Indoor ponds and waterfalls"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Natural swimming pools"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Terrace and estate landscapes"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Care and maintenance"}}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Will it die when we travel?", "acceptedAnswer": {"@type": "Answer", "text": "No. Light, mist and air run on their own, and sensors tell us before the plants feel anything."}}, {"@type": "Question", "name": "Who will look after it?", "acceptedAnswer": {"@type": "Answer", "text": "We do. Your staff never needs to water, prune or guess. Care visits are part of the work."}}, {"@type": "Question", "name": "Leaks, smells, mosquitoes?", "acceptedAnswer": {"@type": "Answer", "text": "Sealed glass, moving water, engineer-checked slabs and backup power. Built for the monsoon, not a showroom."}}, {"@type": "Question", "name": "Will it look like everyone else’s?", "acceptedAnswer": {"@type": "Answer", "text": "It can’t. Each piece is drawn for one room and grown by hand. No two forests are alike."}}, {"@type": "Question", "name": "Will people know it’s our home?", "acceptedAnswer": {"@type": "Answer", "text": "Only your guests. An NDA comes first, and your home never appears in our work."}}]}]}</script>
 </head>
 <body>
+<div class="pre" aria-hidden="true"><div class="pre-grid"><i style="background-image:url(img/pre/01.webp)"></i><i style="background-image:url(img/pre/02.webp)"></i><i style="background-image:url(img/pre/03.webp)"></i><i style="background-image:url(img/pre/04.webp)"></i><i style="background-image:url(img/pre/05.webp)"></i><i style="background-image:url(img/pre/06.webp)"></i><i style="background-image:url(img/pre/07.webp)"></i><i></i><i style="background-image:url(img/pre/08.webp)"></i><i style="background-image:url(img/pre/09.webp)"></i><i style="background-image:url(img/pre/10.webp)"></i><i style="background-image:url(img/pre/11.webp)"></i><i style="background-image:url(img/pre/12.webp)"></i><i style="background-image:url(img/pre/13.webp)"></i><i style="background-image:url(img/pre/14.webp)"></i></div></div>
+<script>
+// The film waits for this: it starts the moment the preloader has dived into its first frame.
+window.preloaded = new Promise(done => {
+  const pre = document.querySelector('.pre');
+  if (sessionStorage.fbPre || matchMedia('(prefers-reduced-motion: reduce)').matches) { pre.remove(); return done(); }
+  sessionStorage.fbPre = 1;
+  document.documentElement.classList.add('preloading');
+  const tiles = [...pre.querySelectorAll('i')], t0 = performance.now();
+  tiles.map((t, i) => [t, Math.random()]).sort((a, b) => a[1] - b[1]).forEach(([t], i) => setTimeout(() => t.classList.add('on'), 120 + i * 70));
+  // hold at least 2.2 s, until the page has loaded, and never longer than 7 s
+  const loaded = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r));
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  Promise.race([Promise.all([loaded, wait(2200)]), wait(7000)]).then(() => {
+    const c = tiles[7].getBoundingClientRect(), s = Math.max(innerWidth / c.width, innerHeight / c.height) * 1.02;
+    const grid = pre.querySelector('.pre-grid');
+    grid.animate([{ transform: 'scale(1)' }, { transform: `scale(${s})` }], { duration: 1300, easing: 'cubic-bezier(.7, 0, .2, 1)', fill: 'forwards' });
+    pre.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, delay: 1050, fill: 'forwards' }).finished.then(() => {
+      pre.remove(); document.documentElement.classList.remove('preloading');
+    });
+    setTimeout(done, 1050); // the film starts under the last of the fade
+  });
+});
+</script>
 
 <!-- 0. film: scroll pulls the camera back from moss to the paludarium in a room.
      data-world = x y w h of each layer in the same world (px of the full tank photo) -->
@@ -663,28 +750,38 @@ body > footer { padding-block: 96px 40px; border-top: 1px solid var(--line); }
   </div>
 </section>
 
-<!-- 4. what we believe: one sentence. "We believe" (handwriting) holds still; the rest tucks in word by word every 4 s.
-     Text only for now; photographs come later. The NDA line is deliberate: client homes are never shown. -->
-<section class="believe" id="manifesto" aria-roledescription="carousel" aria-label="What we believe">
-  <!-- the process as a stainless-steel dial, drawn live with three.js (dial.js): face, ticks, knurl and stage
-       names all turn together; the bezel with the title stays still. The Blender still shows until it is
-       ready, and stays if WebGL is unavailable. Stage times are placeholders to confirm. -->
-  <div class="dial" aria-hidden="true">
-    <img class="d-still" src="img/dial/dial-poster.webp" alt="">
-    <i class="d-mark"></i>
+<!-- 4b. how it works: the four steps pinned on the left, a dot on the one you are at, the photo on the right slides to match.
+     The photos follow one real piece, the glass cylinder, from empty glass to grown in.
+     Hover, click or tap a step to show it; the dot glides to the step you are on. -->
+<section class="journey" id="journey" aria-labelledby="journey-h">
+  <div class="j-pin wrap">
+    <div class="j-box">
+      <header class="j-head"><h2 id="journey-h">The journey</h2></header>
+      <ol class="j-list">
+        <i class="j-mark" aria-hidden="true"></i>
+        <li class=on><button type="button" data-step="0"><i class="j-dot" aria-hidden="true"></i><span class="j-n">01</span><span class="j-t">Your enquiry</span></button><p>A few lines about your space. We reply within two working days.</p></li>
+        <li><button type="button" data-step="1"><i class="j-dot" aria-hidden="true"></i><span class="j-n">02</span><span class="j-t">Conversation &amp; visit</span></button><p>A call under NDA, then a site visit. For small pieces, just the call.</p></li>
+        <li><button type="button" data-step="2"><i class="j-dot" aria-hidden="true"></i><span class="j-n">03</span><span class="j-t">The build</span></button><p>Small pieces grown in our workshop; large ones built on site.</p></li>
+        <li><button type="button" data-step="3"><i class="j-dot" aria-hidden="true"></i><span class="j-n">04</span><span class="j-t">Living care</span></button><p>A 1-year warranty and care visits. Maintenance plans available.</p></li>
+      </ol>
+      <div class="j-media" id="journey-media">
+        <img class=on src="../gallery/thumb/05_cork-bark-in-glass-cylinder.webp" srcset="../gallery/thumb/05_cork-bark-in-glass-cylinder.webp 960w, ../gallery/img/05_cork-bark-in-glass-cylinder.webp 1920w" sizes="(max-width: 680px) 100vw, 40vw" alt="An empty glass cylinder on the bench, its first piece of cork bark set in" style="--i:0" loading="lazy" decoding="async" draggable="false">
+        <img src="../gallery/thumb/09_bark-mesh-panel-closeup.webp" srcset="../gallery/thumb/09_bark-mesh-panel-closeup.webp 960w, ../gallery/img/09_bark-mesh-panel-closeup.webp 1920w" sizes="(max-width: 680px) 100vw, 40vw" alt="The bark wall and mesh panels taking shape inside the glass" style="--i:1" loading="lazy" decoding="async" draggable="false">
+        <img src="../gallery/thumb/12_hand-pressing-substrate.webp" srcset="../gallery/thumb/12_hand-pressing-substrate.webp 960w, ../gallery/img/12_hand-pressing-substrate.webp 1920w" sizes="(max-width: 680px) 100vw, 40vw" alt="Fingers pressing soil into the build, one layer at a time" style="--i:2;object-position:100% 50%" loading="lazy" decoding="async" draggable="false">
+        <img src="../gallery/thumb/20_cylinder-lit-from-top.webp" srcset="../gallery/thumb/20_cylinder-lit-from-top.webp 960w, ../gallery/img/20_cylinder-lit-from-top.webp 1920w" sizes="(max-width: 680px) 100vw, 40vw" alt="The same cylinder grown in: ferns and moss under its light" style="--i:3" loading="lazy" decoding="async" draggable="false">
+      </div>
+    </div>
   </div>
-  <!-- what the client does at the stage the dial is on: a caption hung off the dial, just below its pointer.
-       The dial carries the stage; "How we work" carries our part -->
-  <div class="readout" aria-hidden="true">
-    <span class="r-label">Your part</span>
-    <ol>
-      <li class="on">one visit, and a drawing to approve.</li>
-      <li>nothing. The plants set the pace, not the calendar.</li>
-      <li>one afternoon. We walk you through everything.</li>
-      <li>enjoy it. We come back on schedule.</li>
-    </ol>
+</section>
+
+<!-- 4c. up close: from across the room it is a forest; this close, it is handwork. A close crop of the courtyard piece, glowing out of the dark,
+     drawing nearer as you scroll in -->
+<section class="detail" id="manifesto" aria-labelledby="detail-h">
+  <div class="d-copy wrap">
+    <p class="d-lead">From across the room, it&rsquo;s a forest.</p>
+    <h2 id="detail-h" aria-label="But the real difference isn’t visible from three feet away."><span class="dw"><span style="--d:0">But</span></span> <span class="dw"><span style="--d:1">the</span></span> <span class="dw"><span style="--d:2">real</span></span> <span class="dw"><span style="--d:3">difference</span></span> <span class="dw"><span style="--d:4">isn&rsquo;t</span></span> <span class="dw"><span style="--d:5">visible</span></span> <span class="dw"><span style="--d:6">from</span></span> <em><span class="dw"><span style="--d:7">three</span></span> <span class="dw"><span style="--d:8">feet</span></span> <span class="dw"><span style="--d:9">away.</span></span></em></h2>
   </div>
-  <div class="wrap">
+  <div class="d-beliefs wrap" aria-roledescription="carousel" aria-label="What we believe">
     <div class="b-lines" aria-live="off">
       <div class="b-line on"><p class="b-say"><span class="b-ph">We believe</span> <span class="w"><span style="--d:0">a</span></span> <span class="w"><span style="--d:1">plant</span></span> <span class="w"><span style="--d:2">in</span></span> <span class="w"><span style="--d:3">a</span></span> <span class="w"><span style="--d:4">pot</span></span> <span class="w"><span style="--d:5">is</span></span> <span class="w"><span style="--d:6">a</span></span> <span class="w"><span style="--d:7">piece</span></span> <span class="w"><span style="--d:8">of</span></span> <span class="w"><span style="--d:9">nature,</span></span> <span class="w"><span style="--d:10">not</span></span> <span class="w"><span style="--d:11">the</span></span> <span class="w"><span style="--d:12">whole</span></span> <span class="w"><span style="--d:13">of</span></span> <span class="w"><span style="--d:14">it.</span></span></p><p class="b-sub">Nature is soil, water, stone, light and the life between them. We build all of it.</p></div>
       <div class="b-line"><p class="b-say"><span class="b-ph">We believe</span> <span class="w"><span style="--d:0">a</span></span> <span class="w"><span style="--d:1">room</span></span> <span class="w"><span style="--d:2">can</span></span> <span class="w"><span style="--d:3">hold</span></span> <span class="w"><span style="--d:4">the</span></span> <span class="w"><span style="--d:5">wild,</span></span> <span class="w"><span style="--d:6">if</span></span> <span class="w"><span style="--d:7">it</span></span> <span class="w"><span style="--d:8">is</span></span> <span class="w"><span style="--d:9">built</span></span> <span class="w"><span style="--d:10">to.</span></span></p><p class="b-sub">Moss, ferns, water and stone, living together under your roof.</p></div>
@@ -694,76 +791,50 @@ body > footer { padding-block: 96px 40px; border-top: 1px solid var(--line); }
       <div class="b-line"><p class="b-say"><span class="b-ph">We believe</span> <span class="w"><span style="--d:0">your</span></span> <span class="w"><span style="--d:1">home</span></span> <span class="w"><span style="--d:2">is</span></span> <span class="w"><span style="--d:3">nobody&rsquo;s</span></span> <span class="w"><span style="--d:4">portfolio.</span></span></p><p class="b-sub">Every commission is under a <b>non-disclosure agreement.</b> The pieces you see on this site are our own studio work. A client&rsquo;s photographs and location are never published.</p></div>
       <div class="b-line"><p class="b-say"><span class="b-ph">We believe</span> <span class="w"><span style="--d:0">handover</span></span> <span class="w"><span style="--d:1">is</span></span> <span class="w"><span style="--d:2">the</span></span> <span class="w"><span style="--d:3">middle,</span></span> <span class="w"><span style="--d:4">not</span></span> <span class="w"><span style="--d:5">the</span></span> <span class="w"><span style="--d:6">end.</span></span></p><p class="b-sub">Nature keeps growing, so we keep coming back.</p></div>
     </div>
-    <!-- the four steps of a commission, as a small list under the sentence -->
-    <div class="b-steps"><p class="b-steps-h" id="b-steps-h">The journey</p><ol aria-labelledby="b-steps-h">
-      <li><span class="n">01</span><div><h3>Your enquiry</h3><p>A few lines about your space. We reply within two working days.</p></div></li>
-      <li><span class="n">02</span><div><h3>Conversation &amp; visit</h3><p>A call under NDA, then a site visit. For small pieces, just the call.</p></div></li>
-      <li><span class="n">03</span><div><h3>The build</h3><p>Small pieces grown in our workshop; large ones built on site.</p></div></li>
-      <li><span class="n">04</span><div><h3>Living care</h3><p>A 1-year warranty and care visits. Maintenance plans available.</p></div></li>
-    </ol></div>
   </div>
+  <div class="d-photo"><div><img src="img/detail.webp" alt="Moss, ferns and small leaves between dark stones, close up" loading="lazy" decoding="async" draggable="false"></div></div>
 </section>
 
-<!-- 5. note from the studio: a signed letter over a photograph of Anuj at work -->
-<section class="wrap">
-  <figure class="note">
-    <div class="note-photo"><img src="img/founder.webp" alt="Anuj Thakur at work, head bowed, shaping roots in a bed of soil" loading="lazy"></div>
-    <div class="note-letter">
-      <blockquote>“Everything around&nbsp;us runs on our clock. <br>A forest runs on its&nbsp;own.”</blockquote>
-      <div class="belief">
-        <p>I have always been drawn to the forest floor: moss on a fallen log, ferns in deep shade, water finding its own way over stone.</p>
-        <p>Nothing there hurries. Water takes as long as it takes, and moss settles where it chooses. Stand in front of even a small piece of it and, within a minute, something in you slows down to meet it. <strong>That minute is the whole point.</strong></p>
-        <p>We judge most things by what they cost. A living place is better judged by what it gives back, quietly and every day, for as long as someone cares for it.</p>
-      </div>
-      <footer class="sign"><span class="sig" aria-hidden="true">Anuj</span><b>Anuj Thakur</b><span>Founder, fourestbox</span></footer>
-    </div>
-  </figure>
-</section>
 
-<!-- 5b. for architects and designers, who bring most commissions -->
-<section class="wrap">
-  <div class="band">
-    <div><span class="eyebrow">For architects and interior designers</span>
-      <h2>Your design. <em>Our forest inside it.</em></h2></div>
-    <ul>
-      <li>We work to your drawings and your timeline.</li>
-      <li>We bring the engineering: water, weight, power, light.</li>
-      <li>Your client stays your client.</li>
-    </ul>
-  </div>
-</section>
 
-<section class="wrap" id="enquire">
-  <div class="enquire">
-    <h2>Begin with a <em>private conversation</em></h2>
-    <div class="enquire-side">
-      <img src="img/34.webp" alt="" loading="lazy">
-      <p>Tell us about the space. We reply within two working days, and sooner for introductions.</p>
-      <a class="venom-btn" href="../commission/">Private enquiry</a>
-      <a class="contact-direct" href="https://wa.me/919990441525?text=Hello%20Anuj%2C%20I%27d%20like%20to%20talk%20about%20a%20forest%20for%20my%20space." target="_blank" rel="noopener noreferrer">Speak to Anuj on WhatsApp ↗</a>
-    </div>
-  </div>
-</section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <div class="foot">
-      <div>
-        <h2><em>A forest, in a box,</em> where you live.</h2>
-        <p class="lede">Living forests built by hand and run by quiet automation. Almost no upkeep.</p>
-      </div>
-      <div><h3>Explore</h3><ul><li><a href="../gallery/">Gallery</a></li></ul></div>
-      <div><h3>Studio</h3><ul><li><a href="#manifesto">Beliefs</a></li><li><a href="../commission/">Private enquiry</a></li><li><a href="mailto:fourestbox@gmail.com">Email</a></li><li><a href="https://wa.me/919990441525" target="_blank" rel="noopener noreferrer">WhatsApp</a></li></ul></div>
-      <div class="end"><img class="logo-mark" src="../brand/mark-light.svg" alt=""><a class="go" href="../commission/" style="padding-right:32px">Enquire</a></div>
-    </div>
-    <div class="legal">
-      <img class="wordmark" src="../brand/lockup-light.svg" alt="fourestbox">
-      <span>© 2026 fourestbox. By introduction and private enquiry.</span>
-      <span>Icons by Magnific, culmbio and victoruler from <a href="https://www.flaticon.com/" rel="noopener">Flaticon</a>.</span>
+<!-- 5. note from the studio: a signed letter over a photograph of Anuj at work. Full screen, edge to edge, and the
+     last page before the footer, which slides up over it -->
+<section class="finale note-end" id="note" aria-label="A note from the studio">
+  <div class="finale-card">
+    <div class="finale-media">
+      <figure class="note">
+        <div class="note-photo"><img src="img/founder.webp" alt="Anuj Thakur at work, head bowed, shaping roots in a bed of soil" loading="lazy"></div>
+        <div class="note-letter">
+          <blockquote>“Everything around&nbsp;us runs on our clock. <br>A forest runs on its&nbsp;own.”</blockquote>
+          <div class="belief">
+            <p>I have always been drawn to the forest floor: moss on a fallen log, ferns in deep shade, water finding its own way over stone.</p>
+            <p>Nothing there hurries. Water takes as long as it takes, and moss settles where it chooses. Stand in front of even a small piece of it and, within a minute, something in you slows down to meet it. <strong>That minute is the whole point.</strong></p>
+            <p>We judge most things by what they cost. A living place is better judged by what it gives back, quietly and every day, for as long as someone cares for it.</p>
+          </div>
+          <footer class="sign"><span class="role">Art · Engineering · Process</span><span class="sig">Anuj Thakur</span></footer>
+        </div>
+      </figure>
     </div>
   </div>
-</footer>
+  <div class="ff-spacer" aria-hidden="true"></div>
+  <footer class="ff">
+    <div class="ff-in">
+      <div class="ff-top">
+        <p class="ff-lede">Living forests, built by hand and run by quiet automation.</p>
+        <nav class="ff-links" aria-label="Footer">
+          <div><h3>Explore</h3><ul><li><a href="../studio/">The studio</a></li><li><a href="../gallery/">Gallery</a></li></ul></div>
+          <div><h3>Studio</h3><ul><li><a href="../studio/#manifesto">Beliefs</a></li><li><a href="../commission/">Private enquiry</a></li></ul></div>
+          <div><h3>Contact</h3><ul><li><a href="mailto:fourestbox@gmail.com">Email</a></li><li><a href="https://wa.me/919990441525" target="_blank" rel="noopener noreferrer">WhatsApp</a></li></ul></div>
+        </nav>
+        <a class="ff-go" href="../commission/">Enquire</a>
+      </div>
+      <div class="ff-brand"><a href="../studio/" aria-label="fourestbox, back to the studio"><img src="../brand/wordmark-light.svg" alt="fourestbox"></a><img class="ff-mark" src="../brand/mark-tight.svg" alt=""></div>
+      <div class="ff-legal"><span>© 2026 fourestbox. By introduction and private enquiry.</span><span>Icons by Magnific, culmbio and victoruler from <a href="https://www.flaticon.com/" rel="noopener">Flaticon</a>.</span></div>
+    </div>
+  </footer>
+</section>
 
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
 <script>
@@ -973,7 +1044,7 @@ body > footer { padding-block: 96px 40px; border-top: 1px solid var(--line); }
   const warm = L => { ctx.drawImage(L.bmp, 0, 0, L.bmp.width, L.bmp.height); ctx.drawImage(L.bmp, 0, 0, 32, 20); };
   let running = false;
   const ready = layers.map(async L => { await L.el.decode(); L.bmp = await createImageBitmap(L.el); if (running) warm(L); });
-  Promise.all(still ? ready : ready.slice(-2)).then(() => { // the last two layers are moss and the macro; a still page opens on the room
+  Promise.all([...(still ? ready : ready.slice(-2)), window.preloaded]).then(() => { // the last two layers are moss and the macro; a still page opens on the room
     size();
     ctx.imageSmoothingQuality = 'high';
     layers.forEach(L => L.bmp && warm(L));
@@ -1047,11 +1118,11 @@ body > footer { padding-block: 96px 40px; border-top: 1px solid var(--line); }
   }
 }
 
-// one scroll moves a whole step between the film, Two worlds, How it grows, What we believe and the note from the
+// one scroll moves a whole step between the film, Two worlds, How it grows, the journey, the close-up and the note from the
 // studio, down and up. Past the note the page scrolls normally. Works with wheel/trackpad, touch and keys.
 {
-  const film = document.querySelector('.film'), worlds = document.querySelector('.styles'), grow = document.querySelector('.grow'), believe = document.querySelector('.believe'),
-        note = document.querySelector('.note');
+  const film = document.querySelector('.film'), worlds = document.querySelector('.styles'), grow = document.querySelector('.grow'),
+        note = document.querySelector('.note'), journey = document.querySelector('.journey'), detail = document.querySelector('.detail');
   const NAV = () => document.querySelector('.site-nav').offsetHeight;
   // How it grows is taller than the screen: land so its words and stages sit centred under the menu
   const growTarget = () => {
@@ -1061,8 +1132,8 @@ body > footer { padding-block: 96px 40px; border-top: 1px solid var(--line); }
     return Math.round(top + Math.min(Math.max((a + b) / 2 - (NAV() + vh) / 2, 0), Math.max(h - vh, 0)));
   };
   // the note from the studio: land with the note itself just under the menu, not on its section's top padding
-  const noteTarget = () => Math.round(note.getBoundingClientRect().top + scrollY - NAV() - 24);
-  const targets = () => [film.offsetTop, worlds.offsetTop, growTarget(), believe.offsetTop, noteTarget()];
+  const noteTarget = () => document.querySelector('.finale').offsetTop; // full screen: the note's page fills the screen
+  const targets = () => [film.offsetTop, worlds.offsetTop, growTarget(), journey.offsetTop, detail.offsetTop, noteTarget()];
   let busy = false, cool = 0, aim = 0, idle;
   const go = top => {
     busy = true; aim = top; scrollTo({ top, behavior: 'smooth' });
@@ -1114,30 +1185,53 @@ body > footer { padding-block: 96px 40px; border-top: 1px solid var(--line); }
 }
 </script>
 <script>
-// what we believe: a new line while the section is on screen, each held long enough to read (4 s for the shortest)
+// what we believe, on the close-up page: a new line while it is on screen, each held long enough to read (4 s for the shortest)
 {
-  const sec = document.querySelector('.believe'), ls = sec.querySelectorAll('.b-line');
+  const sec = document.querySelector('.detail'), ls = sec.querySelectorAll('.b-line');
   let i = 0, timer;
   // ~4 words a second, never under 4 s: the short lines keep their 4 s, the long ones get up to ~8 s
   const hold = l => Math.max(4000, 250 * l.textContent.trim().split(/\s+/).length);
-  // the dial (dial.js) clicks a quarter-turn per sentence; the readout under the sentence follows it
-  const box = sec.querySelector('.dial'), readout = sec.querySelectorAll('.readout li');
-  let click = 0, dial = null;
-  import('./dial.js').then(m => m.boot(box)).then(api => { dial = api; box.classList.add('live'); dial.turn(click); })
-    .catch(err => console.warn('dial unavailable; the still stays', err));
-  const pose = () => {
-    click++;
-    readout.forEach((li, j) => li.classList.toggle('on', j === click % readout.length));
-    dial?.turn(click);
-  };
   const next = () => {
     const was = i; i = (i + 1) % ls.length;
     ls.forEach((l, j) => { l.classList.toggle('on', j === i); l.classList.toggle('past', j === was); });
-    pose(i);
     setTimeout(() => ls[was].classList.remove('past'), 900); // back below, ready to tuck in next round
     timer = setTimeout(next, hold(ls[i]));
   };
   new IntersectionObserver(([e]) => { clearTimeout(timer); if (e.isIntersecting) timer = setTimeout(next, hold(ls[i])); }, { threshold: .2 }).observe(sec);
+}
+</script>
+<script>
+// how it works: hovering a step (or clicking, tapping, tabbing to it) shows it; the dot glides to it
+{
+  const sec = document.querySelector('.journey'), list = sec.querySelector('.j-list'), mark = list.querySelector('.j-mark');
+  const items = [...list.querySelectorAll('li')], pics = [...sec.querySelectorAll('.j-media img')];
+  let at = 0;
+  const place = () => { const d = items[at].querySelector('.j-dot'); mark.style.setProperty('--y', d.getBoundingClientRect().top - list.getBoundingClientRect().top + 'px'); };
+  const show = k => {
+    if (k === at) return; at = k;
+    items.forEach((li, i) => li.classList.toggle('on', i === k));
+    pics.forEach((im, i) => { im.classList.toggle('on', i === k); im.classList.toggle('past', i < k); });
+    place();
+  };
+  items.forEach((li, i) => {
+    const b = li.querySelector('button');
+    b.setAttribute('aria-controls', 'journey-media');
+    li.addEventListener('pointerenter', () => show(i));
+    b.addEventListener('focus', () => show(i));
+    b.addEventListener('click', () => show(i));
+  });
+  addEventListener('resize', place);
+  document.fonts.ready.then(place); place();
+}
+</script>
+<script>
+// up close: start the text and the focus pull when the section is on screen; reset when it leaves, so it plays again
+{
+  const sec = document.querySelector('.detail');
+  new IntersectionObserver(([e]) => {
+    if (e.intersectionRatio > .45) sec.classList.add('in');
+    else if (!e.isIntersecting) sec.classList.remove('in');
+  }, { threshold: [0, .45] }).observe(sec);
 }
 </script>
 <script type="module" src="venom-button.js?v=20261209-white5"></script>

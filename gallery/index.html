@@ -4,116 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>fourestbox · Gallery</title>
-<meta name="description" content="Five pieces from the studio, the life inside them, and the work at the bench.">
+<meta name="description" content="Five pieces from the studio, each in its own frame.">
 <!-- keep the photos out of image search and Pinterest saves -->
 <meta name="robots" content="noimageindex">
 <meta name="pinterest" content="nopin">
-<style>
-@font-face { font-family: Lufga; src: url(../studio/fonts/Lufga-Light.otf) format("opentype"); font-weight: 300; font-display: swap; }
-@font-face { font-family: Lufga; src: url(../studio/fonts/Lufga-Regular.otf) format("opentype"); font-weight: 400; font-display: swap; }
-@font-face { font-family: Lufga; src: url(../studio/fonts/Lufga-Medium.otf) format("opentype"); font-weight: 500; font-display: swap; }
-:root {
-  --bg: #0f100e; --panel: #191a17; --line: rgba(246, 244, 238, .16);
-  --fg: #f6f4ee; --muted: #b5b4af; --accent: #efd9a6;
-  --r: 20px; --gap: 16px; --gutter: clamp(40px, 4vw, 80px); --max: 1760px;
-  --font: Lufga, "Google Sans", system-ui, sans-serif;
-}
-* { box-sizing: border-box; margin: 0; }
-html { background: var(--bg); color-scheme: dark; }
-body { background: var(--bg); color: var(--fg); font: 400 17px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
-img { display: block; max-width: 100%; }
-a { color: inherit; text-decoration: none; }
-h1, h2 { font-weight: 500; letter-spacing: -.02em; line-height: 1.05; }
-h1 { font-size: clamp(48px, 7vw, 104px); }
-h2 { font-size: clamp(34px, 4vw, 56px); text-wrap: balance; }
-em { font-style: normal; color: var(--accent); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.wrap { width: min(var(--max), 100% - 2 * var(--gutter)); margin-inline: auto; }
-.wordmark img { display: block; height: 32px; width: auto; }
-footer .wordmark img { height: 24px; opacity: .6; }
-.pill { display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; color: var(--muted); white-space: nowrap; transition: color .2s, border-color .2s; }
-.pill:hover { color: var(--fg); border-color: rgba(246, 244, 238, .4); }
-
-.site-nav { position: sticky; top: 0; z-index: 10; height: 88px; background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 32px; padding-inline: max(var(--gutter), (100% - var(--max)) / 2); }
-.site-nav .links { display: flex; gap: 32px; font-size: 17px; font-weight: 500; color: rgba(246, 244, 238, .8); }
-.site-nav .links a:hover, .site-nav .links a.on { color: var(--fg); }
-
-/* one 12-column grid for every chapter: a row is one column wide, so every frame is sized off the page width */
-.intro { padding-block: 96px 48px; display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); align-items: end; }
-.intro h1 { grid-column: 1 / span 6; }
-.intro p, .ch-head p { grid-column: 7 / span 5; color: var(--muted); font-size: 19px; max-width: 34ch; }
-.chapter { container-type: inline-size; padding-top: clamp(96px, 9vw, 152px); }
-.chapter.lead { padding-top: 0; }
-.ch-head { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); align-items: end; margin-bottom: 32px; }
-.ch-head h2 { grid-column: 1 / span 6; }
-.g { --col: calc((100cqw - 11 * var(--gap)) / 12); display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: var(--col); gap: var(--gap); }
-
-/* a photo frame; --x and --y place it on the grid, --m and --a size it on phones */
-.ph { all: unset; position: relative; overflow: hidden; border-radius: var(--r); background: var(--panel); grid-column: var(--x, span 3); grid-row: var(--y, span 3); }
-.ph img { width: 100%; height: 100%; object-fit: cover; object-position: var(--o, 50% 50%); transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
-.ph:hover img { transform: scale(1.03); }
-
-/* frame styles, one per chapter */
-.arch { border-radius: 999px 999px var(--r) var(--r); }            /* the temple: niches */
-.round { border-radius: 50%; }                                       /* up close: a loupe */
-.case { background: #020202; border: 1px solid var(--line); }       /* the watchtower: an object in a case */
-.case img { object-fit: contain; }
-.mat { padding: clamp(10px, 1.1vw, 18px); background: #1d1e1b; border: 1px solid var(--line); border-radius: 6px; } /* the ruin: mounted prints */
-.mat img { border-radius: 2px; }
-.mat:hover img, .byobu:hover img { transform: none; }
-.byobu { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); background: none; border-radius: 0; } /* the courtyard: one photo across three screen panels */
-.byobu span { position: relative; overflow: hidden; border-radius: var(--r); background: var(--panel); }
-.byobu span img { position: absolute; top: 0; left: calc(var(--i, 0) * -1 * (100% + var(--gap))); width: calc(300% + 2 * var(--gap)); max-width: none; }
-.strip { grid-auto-rows: auto; }                                     /* the bench: a contact strip */
-.strip .ph { aspect-ratio: 16 / 9; border-radius: 4px; }
-
-/* closing invitation over a photo */
-.invite { position: relative; overflow: hidden; border-radius: var(--r); background: #000; min-height: clamp(420px, 42vw, 640px); display: flex; align-items: center; }
-.invite > img { position: absolute; top: 0; right: 0; height: 100%; width: 72%; object-fit: cover; object-position: 100% 50%; -webkit-mask: linear-gradient(90deg, transparent, #000 30%); mask: linear-gradient(90deg, transparent, #000 30%); }
-.invite > div { position: relative; padding: clamp(32px, 5vw, 80px); max-width: 640px; display: grid; gap: 32px; justify-items: start; }
-.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
-.go { display: inline-flex; align-items: center; height: 52px; padding: 0 28px; border-radius: 999px; background: var(--accent); color: var(--bg); font-weight: 500; }
-.wa { font-size: 15px; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
-.wa:hover { color: var(--fg); }
-
-@media (max-width: 900px) { .site-nav .links { display: none; } }
-@media (max-width: 680px) {
-  :root { --gutter: 16px; --gap: 8px; --r: 12px; }
-  .site-nav { height: 64px; }
-  .site-nav .wordmark img { height: 26px; }
-  .intro, .ch-head { grid-template-columns: 1fr; gap: 12px; padding-block: 48px 32px; }
-  .ch-head { padding: 0; margin-bottom: 20px; }
-  .intro h1, .intro p, .ch-head h2, .ch-head p { grid-column: 1; }
-  .intro p, .ch-head p { font-size: 17px; }
-  .chapter { padding-top: 72px; }
-  /* phones: two columns, each frame keeps its own shape */
-  .g { grid-template-columns: 1fr 1fr; grid-auto-rows: auto; }
-  .ph { grid-column: span var(--m, 2); grid-row: auto; aspect-ratio: var(--a, 4 / 3); order: var(--n, 0); }
-  .invite { min-height: 0; flex-direction: column; align-items: stretch; }
-  .invite > img { position: relative; width: 100%; height: auto; aspect-ratio: 4 / 3; object-position: 30% 50%; -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); }
-  .invite > div { margin-top: -64px; padding: 0 20px 32px; }
-}
-.byobu span img { height: 100%; }
-
-/* photos can't be selected, dragged, long-pressed, right-clicked or printed */
-main { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-main img { pointer-events: none; -webkit-user-drag: none; }
-@media print { main img { display: none !important; } }
-
-
-footer { margin-top: clamp(96px, 9vw, 152px); padding-block: 64px 40px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; color: var(--muted); font-size: 15px; }
-footer a:hover { color: var(--fg); }
-footer nav { display: flex; gap: 24px; }
-</style>
+<link rel="stylesheet" href="gallery.css">
+<link rel="stylesheet" href="../brand/finale.css">
 <link rel="icon" href="../brand/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../brand/apple-touch-icon.png">
 <meta name="theme-color" content="#0f100e">
 </head>
 <body>
+<!-- generated by tools/build_gallery.py: edit there, then rebuild -->
 <nav class="site-nav" aria-label="Main">
   <a class="wordmark" href="../studio/" aria-label="fourestbox, back to the studio"><img src="../brand/lockup-light.svg" alt="fourestbox"></a>
   <div class="links">
     <a href="../studio/">The studio</a>
-    <a class="on" href="./" aria-current="page">Gallery</a>
+    <a class="on" href="../gallery/" aria-current="page">Gallery</a>
   </div>
   <a class="pill" href="../commission/">Private enquiry</a>
 </nav>
@@ -121,116 +27,60 @@ footer nav { display: flex; gap: 24px; }
 <main class="wrap">
   <header class="intro">
     <h1>Gallery</h1>
-    <p>Five pieces from the studio, the life inside them, and the work at the bench.</p>
+    <p>Five pieces from the studio. Open one to walk through it.</p>
   </header>
-  <div class="chapter lead"><div class="g">
-    <div class="ph" style="--x:1/span 12;--y:span 7;--a:16/9"><img src="thumb/36_misty-jungle-alt.webp" srcset="thumb/36_misty-jungle-alt.webp 960w, img/36_misty-jungle-alt.webp 1920w" sizes="100vw" alt="Bright misty jungle with mossy trunks and bromeliads" fetchpriority="high" decoding="async" draggable="false"></div>
-  </div></div>
-
-  <section class="chapter" aria-labelledby="c1">
-    <header class="ch-head"><h2 id="c1">The Root Temple</h2><p>A figure held by roots, under its own light.</p></header>
-    <div class="g">
-      <div class="ph arch" style="--x:1/span 3;--y:1/span 8;--m:1;--a:2/3;--o:30% 50%"><img src="thumb/r59__23a0859.webp" srcset="thumb/r59__23a0859.webp 960w, img/r59__23a0859.webp 1280w" sizes="(max-width: 680px) 50vw, 25vw" alt="The Buddha's face framed by roots and leaves" loading="lazy" decoding="async" draggable="false"></div>
-      <div class="ph arch" style="--x:4/span 6;--y:1/span 8;--a:3/4;--n:-1"><img src="thumb/ra__23a0851.webp" srcset="thumb/ra__23a0851.webp 960w, img/ra__23a0851.webp 1421w" sizes="(max-width: 680px) 100vw, 50vw" alt="Buddha in a root cage, the whole tank under its light" loading="lazy" decoding="async" draggable="false"></div>
-      <div class="ph arch" style="--x:10/span 3;--y:1/span 8;--m:1;--a:2/3;--o:30% 50%"><img src="thumb/r93_img_0293.webp" srcset="thumb/r93_img_0293.webp 960w, img/r93_img_0293.webp 1280w" sizes="(max-width: 680px) 50vw, 25vw" alt="Buddha with a halo of light among roots and leaves" loading="lazy" decoding="async" draggable="false"></div>
-      <div class="ph" style="--x:1/span 12;--y:9/span 5;--a:3/2"><img src="thumb/r56__23a0856.webp" srcset="thumb/r56__23a0856.webp 960w, img/r56__23a0856.webp 1920w" sizes="100vw" alt="The Buddha's hands through a web of roots" loading="lazy" decoding="async" draggable="false"></div>
-    </div>
-  </section>
-
-  <section class="chapter" aria-labelledby="c2">
-    <header class="ch-head"><h2 id="c2">The Forest Room</h2><p>A whole forest floor, behind glass.</p></header>
-    <div class="g">
-      <div class="ph" style="--x:1/span 12;--y:1/span 7;--a:16/9"><img src="thumb/57_full-tank-front.webp" srcset="thumb/57_full-tank-front.webp 960w, img/57_full-tank-front.webp 1920w" sizes="100vw" alt="Full front view: mossy logs, twig rack, rocks and water line" loading="lazy" decoding="async" draggable="false"></div>
-      <div class="ph" style="--x:1/span 7;--y:8/span 4;--a:16/9"><img src="thumb/61_glass-corner-moss-stream.webp" srcset="thumb/61_glass-corner-moss-stream.webp 960w, img/61_glass-corner-moss-stream.webp 1920w" sizes="(max-width: 680px) 100vw, 60vw" alt="Glass corner foreground, mossy logs over a shallow stream" loading="lazy" decoding="async" draggable="false"></div>
-      <div class="ph" style="--x:8/span 5;--y:8/span 2;--m:1;--a:1/1"><img src="thumb/60_grown-in-logs-ferns.webp" srcset="thumb/60_grown-in-logs-ferns.webp 960w, img/60_grown-in-logs-ferns.webp 1920w" sizes="(max-width: 680px) 50vw, 40vw" alt="Mossy logs with ferns and pennywort" loading="lazy" decoding="async" draggable="false"></div>
-      <div class="ph" style="--x:8/span 5;--y:10/span 2;--m:1;--a:1/1"><img src="thumb/26_moss-log-ferns.webp" srcset="thumb/26_moss-log-ferns.webp 960w, img/26_moss-log-ferns.webp 1920w" sizes="(max-width: 680px) 50vw, 40vw" alt="Moss-covered log with cork and ferns behind" loading="lazy" decoding="async" draggable="false"></div>
-    </div>
-  </section>
-
-  <section class="chapter" aria-labelledby="c3">
-    <header class="ch-head"><h2 id="c3">The Watchtower</h2><p>A lookout lost in ferns, on a desk.</p></header>
-    <div class="g">
-      <div class="ph case" style="--x:1/span 6;--y:1/span 8;--a:3/4"><img src="thumb/t98_img_4898.webp" srcset="thumb/t98_img_4898.webp 960w, img/t98_img_4898.webp 1280w" sizes="(max-width: 680px) 100vw, 50vw" alt="Glass jar with a stilted watchtower among ferns, on a wooden base" loading="lazy" decoding="async" draggable="false"></div>
-      <div class="ph" style="--x:7/span 6;--y:1/span 4;--a:3/2"><img src="thumb/t94_img_4894.webp" srcset="thumb/t94_img_4894.webp 960w, img/t94_img_4894.webp 1920w" sizes="(max-width: 680px) 100vw, 50vw" alt="Watchtower in a fern thicket" loading="lazy" decoding="async" draggable="false"></div>
-      <div class="ph" style="--x:7/span 6;--y:5/span 4;--a:3/2;--o:50% 22%"><img src="thumb/t92_img_4892.webp" srcset="thumb/t92_img_4892.webp 960w, img/t92_img_4892.webp 1280w" sizes="(max-width: 680px) 100vw, 50vw" alt="Thatched watchtower roof, close" loading="lazy" decoding="async" draggable="false"></div>
-    </div>
-  </section>
-
-  <section class="chapter" aria-labelledby="c4">
-    <header class="ch-head"><h2 id="c4">The Courtyard</h2><p>Stillness, in a corner of the house.</p></header>
-    <div class="g">
-      <div class="ph byobu" style="--x:1/span 12;--y:1/span 7;--a:16/9">
-        <span><img src="thumb/55_courtyard-wide-shoji.webp" srcset="thumb/55_courtyard-wide-shoji.webp 960w, img/55_courtyard-wide-shoji.webp 1920w" sizes="100vw" alt="Moss courtyard with small lantern, between shoji panels" loading="lazy" decoding="async" draggable="false"></span>
-        <span style="--i:1"><img src="thumb/55_courtyard-wide-shoji.webp" srcset="thumb/55_courtyard-wide-shoji.webp 960w, img/55_courtyard-wide-shoji.webp 1920w" sizes="100vw" alt="" loading="lazy" decoding="async" draggable="false"></span>
-        <span style="--i:2"><img src="thumb/55_courtyard-wide-shoji.webp" srcset="thumb/55_courtyard-wide-shoji.webp 960w, img/55_courtyard-wide-shoji.webp 1920w" sizes="100vw" alt="" loading="lazy" decoding="async" draggable="false"></span>
-      </div>
-      <div class="ph" style="--x:1/span 4;--y:8/span 3"><img src="thumb/56_stone-lantern-moss.webp" srcset="thumb/56_stone-lantern-moss.webp 960w, img/56_stone-lantern-moss.webp 1920w" sizes="(max-width: 680px) 100vw, 33vw" alt="Stone lantern on mossy rocks" loading="lazy" decoding="async" draggable="false"></div>
-      <div class="ph" style="--x:5/span 4;--y:8/span 3;--m:1;--a:3/4"><img src="thumb/52_rock-garden-shoji.webp" srcset="thumb/52_rock-garden-shoji.webp 960w, img/52_rock-garden-shoji.webp 1920w" sizes="(max-width: 680px) 50vw, 33vw" alt="Rock garden beside a shoji panel, timber sill" loading="lazy" decoding="async" draggable="false"></div>
-      <div class="ph" style="--x:9/span 4;--y:8/span 3;--m:1;--a:3/4;--o:35% 50%"><img src="thumb/47_trunk-through-shoji.webp" srcset="thumb/47_trunk-through-shoji.webp 960w, img/47_trunk-through-shoji.webp 1920w" sizes="(max-width: 680px) 50vw, 33vw" alt="Trunk and ferns framed by a shoji edge" loading="lazy" decoding="async" draggable="false"></div>
-    </div>
-  </section>
-
-  <section class="chapter" aria-labelledby="c5">
-    <header class="ch-head"><h2 id="c5">The Ruin</h2><p>A wall the forest is slowly taking back.</p></header>
-    <div class="g">
-      <div class="ph mat" style="--x:1/span 8;--y:1/span 5;--a:3/2;--o:50% 100%"><img src="thumb/b45_img_4945.webp" srcset="thumb/b45_img_4945.webp 960w, img/b45_img_4945.webp 1920w" sizes="(max-width: 680px) 100vw, 66vw" alt="Crumbling brick wall with moss and roots" loading="lazy" decoding="async" draggable="false"></div>
-      <div class="ph mat" style="--x:9/span 4;--y:1/span 5;--m:1;--a:2/3"><img src="thumb/b48_img_4948.webp" srcset="thumb/b48_img_4948.webp 960w, img/b48_img_4948.webp 1280w" sizes="(max-width: 680px) 50vw, 33vw" alt="Brick-wall terrarium lit from above, the whole tank" loading="lazy" decoding="async" draggable="false"></div>
-      <div class="ph mat" style="--x:1/span 6;--y:6/span 4;--m:1;--a:2/3;--o:100% 50%"><img src="thumb/b56_img_4956.webp" srcset="thumb/b56_img_4956.webp 960w, img/b56_img_4956.webp 1920w" sizes="(max-width: 680px) 50vw, 50vw" alt="Pale roots against a soft-focus brick wall" loading="lazy" decoding="async" draggable="false"></div>
-      <div class="ph mat" style="--x:7/span 6;--y:6/span 4;--a:3/2"><img src="thumb/b43_img_4943.webp" srcset="thumb/b43_img_4943.webp 960w, img/b43_img_4943.webp 1920w" sizes="(max-width: 680px) 100vw, 50vw" alt="Moss and fallen bricks along the foot of the wall" loading="lazy" decoding="async" draggable="false"></div>
-    </div>
-  </section>
-
-  <section class="chapter" aria-labelledby="c6">
-    <header class="ch-head"><h2 id="c6">Up close</h2><p>Look closer. It is all alive.</p></header>
-    <div class="g">
-      <div class="ph round" style="--m:1;--a:1/1;--o:58% 50%"><img src="thumb/39_red-fittonia-macro.webp" alt="Red-veined leaf on moss, blue bokeh" loading="lazy" decoding="async" draggable="false"></div>
-      <div class="ph round" style="--m:1;--a:1/1;--o:56% 50%"><img src="thumb/33_purple-flower-macro.webp" alt="Purple flower over a patterned leaf, bokeh" loading="lazy" decoding="async" draggable="false"></div>
-      <div class="ph round" style="--m:1;--a:1/1;--o:45% 50%"><img src="thumb/34_fern-fiddleheads.webp" alt="Unfurling fern fronds" loading="lazy" decoding="async" draggable="false"></div>
-      <div class="ph round" style="--m:1;--a:1/1"><img src="thumb/24_hydrocotyle-moss-macro.webp" alt="Pennywort and moss on wet rock" loading="lazy" decoding="async" draggable="false"></div>
-      <div class="ph round" style="--m:1;--a:1/1;--o:60% 50%"><img src="thumb/03_moss-branch-bokeh.webp" alt="Mossy branch against a dark bokeh background" loading="lazy" decoding="async" draggable="false"></div>
-      <div class="ph round" style="--m:1;--a:1/1"><img src="thumb/02_mossy-wood-epiphyte-closeup.webp" alt="Moss-covered wood with small epiphytes and pennywort" loading="lazy" decoding="async" draggable="false"></div>
-      <div class="ph round" style="--m:1;--a:1/1"><img src="thumb/21_waterfall-rock-detail.webp" alt="Water running over carved rock, small pot at left" loading="lazy" decoding="async" draggable="false"></div>
-      <div class="ph round" style="--m:1;--a:1/1"><img src="thumb/50_moss-cushion-macro.webp" alt="Moss cushion, half in shadow" loading="lazy" decoding="async" draggable="false"></div>
-    </div>
-  </section>
-
-  <section class="chapter" aria-labelledby="c7">
-    <header class="ch-head"><h2 id="c7">At the bench</h2><p>Every strand placed by hand.</p></header>
-    <div class="g strip">
-      <div class="ph" style="--m:1"><img src="thumb/05_cork-bark-in-glass-cylinder.webp" alt="Cork bark set in an empty glass cylinder on the bench" loading="lazy" decoding="async" draggable="false"></div>
-      <div class="ph" style="--m:1"><img src="thumb/16_tweezers-tying-moss-on-log.webp" alt="Tweezers fixing moss onto a log" loading="lazy" decoding="async" draggable="false"></div>
-      <div class="ph" style="--m:1"><img src="thumb/12_hand-pressing-substrate.webp" alt="Fingers pressing substrate into the build" loading="lazy" decoding="async" draggable="false"></div>
-      <div class="ph" style="--m:1"><img src="thumb/19_rotary-tool-carving-branch.webp" alt="Rotary tool carving a branch, purple light" loading="lazy" decoding="async" draggable="false"></div>
-    </div>
-  </section>
-
-  <section class="chapter" aria-label="Begin a commission">
-    <div class="invite">
-      <img src="thumb/37_tall-tank-framed.webp" srcset="thumb/37_tall-tank-framed.webp 960w, img/37_tall-tank-framed.webp 1920w" sizes="(max-width: 680px) 100vw, 72vw" alt="" loading="lazy" decoding="async" draggable="false">
-      <div>
-        <h2>Yours would be <em>the only one like it.</em></h2>
-        <div class="acts">
-          <a class="go" href="../commission/">Begin a commission</a>
-          <a class="wa" href="https://wa.me/919990441525?text=Hello%20Anuj%2C%20I%27d%20like%20to%20talk%20about%20a%20forest%20for%20my%20space." target="_blank" rel="noopener noreferrer">Speak to Anuj on WhatsApp ↗</a>
-        </div>
-      </div>
-    </div>
-  </section>
+  <ol class="pl">
+    <li><a href="root-temple/">
+      <div class="pl-img" style="--o:50% 62%"><img src="thumb/ra__23a0851.webp" srcset="thumb/ra__23a0851.webp 960w, img/ra__23a0851.webp 1421w" sizes="(max-width: 680px) 100vw, 60vw" alt="Buddha in a root cage, the whole tank under its light" fetchpriority="high" decoding="async" draggable="false"></div>
+      <div class="pl-txt"><span class="pl-n">01</span><h2>The Root Temple</h2><p>A figure held by roots, under its own light.</p><span class="pl-go">View the piece</span></div>
+    </a></li>
+    <li><a href="forest-room/">
+      <div class="pl-img" style="--o:50% 50%"><img src="thumb/57_full-tank-front.webp" srcset="thumb/57_full-tank-front.webp 960w, img/57_full-tank-front.webp 1920w" sizes="(max-width: 680px) 100vw, 60vw" alt="Full front view: mossy logs, twig rack, rocks and water line" loading="lazy" decoding="async" draggable="false"></div>
+      <div class="pl-txt"><span class="pl-n">02</span><h2>The Forest Room</h2><p>A whole forest floor, behind glass.</p><span class="pl-go">View the piece</span></div>
+    </a></li>
+    <li><a href="watchtower/">
+      <div class="pl-img" style="--o:100% 50%"><img src="thumb/t94_img_4894.webp" srcset="thumb/t94_img_4894.webp 960w, img/t94_img_4894.webp 1920w" sizes="(max-width: 680px) 100vw, 60vw" alt="Watchtower in a fern thicket" loading="lazy" decoding="async" draggable="false"></div>
+      <div class="pl-txt"><span class="pl-n">03</span><h2>The Watchtower</h2><p>A lookout lost in ferns, on a desk.</p><span class="pl-go">View the piece</span></div>
+    </a></li>
+    <li><a href="courtyard/">
+      <div class="pl-img" style="--o:50% 50%"><img src="thumb/55_courtyard-wide-shoji.webp" srcset="thumb/55_courtyard-wide-shoji.webp 960w, img/55_courtyard-wide-shoji.webp 1920w" sizes="(max-width: 680px) 100vw, 60vw" alt="Moss courtyard with small lantern, between shoji panels" loading="lazy" decoding="async" draggable="false"></div>
+      <div class="pl-txt"><span class="pl-n">04</span><h2>The Courtyard</h2><p>Stillness, in a corner of the house.</p><span class="pl-go">View the piece</span></div>
+    </a></li>
+    <li><a href="ruin/">
+      <div class="pl-img" style="--o:100% 100%"><img src="thumb/b45_img_4945.webp" srcset="thumb/b45_img_4945.webp 960w, img/b45_img_4945.webp 1920w" sizes="(max-width: 680px) 100vw, 60vw" alt="Crumbling brick wall with moss and roots" loading="lazy" decoding="async" draggable="false"></div>
+      <div class="pl-txt"><span class="pl-n">05</span><h2>The Ruin</h2><p>A wall the forest is slowly taking back.</p><span class="pl-go">View the piece</span></div>
+    </a></li>
+  </ol>
 </main>
 
-<footer class="wrap">
-  <a class="wordmark" href="../studio/"><img src="../brand/lockup-light.svg" alt="fourestbox"></a>
-  <nav><a href="../studio/">The studio</a><a href="../commission/">Private enquiry</a></nav>
-  <span>© 2026 fourestbox</span>
-</footer>
+<section class="finale" aria-label="Begin a commission">
+  <div class="finale-card">
+    <div class="finale-media">
+      <img src="../gallery/img/37_tall-tank-framed.webp" alt="" loading="lazy" decoding="async" draggable="false">
+      <div class="finale-copy">
+        <h2>Yours would be <em>the only one like it.</em></h2>
+        <div class="ff-acts"><a class="ff-go" href="../commission/">Begin a commission</a><a class="ff-wa" href="https://wa.me/919990441525?text=Hello%20Anuj%2C%20I%27d%20like%20to%20talk%20about%20a%20forest%20for%20my%20space." target="_blank" rel="noopener noreferrer">Speak to Anuj on WhatsApp ↗</a></div>
+      </div>
+    </div>
+  </div>
+  <div class="ff-spacer" aria-hidden="true"></div>
+  <footer class="ff">
+    <div class="ff-in">
+      <div class="ff-top">
+        <p class="ff-lede">Living forests, built by hand and run by quiet automation.</p>
+        <nav class="ff-links" aria-label="Footer">
+          <div><h3>Explore</h3><ul><li><a href="../studio/">The studio</a></li><li><a href="../gallery/">Gallery</a></li></ul></div>
+          <div><h3>Studio</h3><ul><li><a href="../studio/#manifesto">Beliefs</a></li><li><a href="../commission/">Private enquiry</a></li></ul></div>
+          <div><h3>Contact</h3><ul><li><a href="mailto:fourestbox@gmail.com">Email</a></li><li><a href="https://wa.me/919990441525" target="_blank" rel="noopener noreferrer">WhatsApp</a></li></ul></div>
+        </nav>
+        <a class="ff-go" href="../commission/">Enquire</a>
+      </div>
+      <div class="ff-brand"><a href="../studio/" aria-label="fourestbox, back to the studio"><img src="../brand/wordmark-light.svg" alt="fourestbox"></a><img class="ff-mark" src="../brand/mark-tight.svg" alt=""></div>
+      <div class="ff-legal"><span>© 2026 fourestbox. By introduction and private enquiry.</span></div>
+    </div>
+  </footer>
+</section>
 
-<script>
-// No right-click, drag or save-page on the photos. A screenshot can't be stopped; the watermark covers that.
-const guard = e => { if (e.target.closest('main')) e.preventDefault(); };
-document.addEventListener('contextmenu', guard);
-document.addEventListener('dragstart', guard);
-document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') e.preventDefault(); });
-
-</script>
+<script src="gallery.js"></script>
 </body>
 </html>
