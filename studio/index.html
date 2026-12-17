@@ -1284,6 +1284,69 @@ window.preloaded = new Promise(done => {
   document.fonts.ready.then(() => place()); place();
 }
 </script>
+<script>
+// the box: every page is a face of one glass box. Between two pages the box turns to its next face, up, down,
+// left or right: mostly in the sequence below, now and then another way. Pages stay where they are in the
+// document; only while you cross a boundary are its two pages pinned and turned. The turn is a scroll-linked
+// animation, so the browser draws it in the same frame as the scroll: driven from a scroll listener it ran a
+// frame behind, and the last frame of a turn flashed the next page edge-on.
+// Wide screens with motion only: on phones the pages are taller than the screen and scroll freely.
+if ('ViewTimeline' in window) {
+  const faces = ['.film', '.grow', '.styles', '.journey', '.finale'].map(s => document.querySelector(s));
+  const SEQ = ['up', 'left', 'up', 'right'], ALL = ['up', 'down', 'left', 'right'];
+  const OFF = .25; // chance a crossing turns another way than the sequence
+  const on = matchMedia('(min-width: 681px) and (prefers-reduced-motion: no-preference)');
+  const R = { up: a => `rotateX(${a}deg)`, down: a => `rotateX(${-a}deg)`, left: a => `rotateY(${-a}deg)`, right: a => `rotateY(${a}deg)` };
+  const F = { up: 'rotateX(-90deg)', down: 'rotateX(90deg)', left: 'rotateY(90deg)', right: 'rotateY(-90deg)' }; // where the next face sits
+  const N = 24; // keyframes per turn; the pull-back between them is eased by sin, so it needs a few
+  const S = 4;  // px of slack before a turn starts: on retina screens the page can rest a fraction of a px off a page's top
+  const turns = [], dirs = [];
+  // boundary i runs from one screen before page i+1 reaches the top to the moment it does: its entry. It starts
+  // S px in, so a page at rest carries no transform at all (a flat 3D one can soften text)
+  const build = (i, deal) => {
+    turns[i]?.forEach(a => a.cancel()); turns[i] = null;
+    if (!on.matches) return;
+    const out = faces[i], inc = faces[i + 1], vh = innerHeight, vw = innerWidth;
+    if (deal || !dirs[i]) dirs[i] = Math.random() < OFF ? ALL[Math.random() * 4 | 0] : SEQ[i % SEQ.length];
+    const dir = dirs[i];
+    const D = dir === 'up' || dir === 'down' ? vh : vw, top = inc.offsetTop - vh - out.offsetTop;
+    const o = [], n = [];
+    for (let k = 0; k <= N; k++) {
+      const p = (S + k / N * (vh - S)) / vh, s = 1 - .2 * Math.sin(Math.PI * p); // pulls back halfway, so it reads as a box
+      const cube = `perspective(${3 * D}px) translateZ(${-D / 2}px) scale3d(${s}, ${s}, ${s}) ${R[dir](90 * p)}`;
+      // pinned (cancels the scroll) and turned about the middle of the screen: the pivot is built into the transform,
+      // since animating transform-origin would take the turn off the browser's scroll thread
+      o.push({ offset: k / N, transform: `translateY(${p * vh + top + vh / 2}px) ${cube} translateZ(${D / 2}px) translateY(${-top - vh / 2}px)` });
+      n.push({ offset: k / N, transform: `translateY(${p * vh - vh / 2}px) ${cube} ${F[dir]} translateZ(${D / 2}px) translateY(${-vh / 2}px)` });
+    }
+    // each face is clipped to one screen, so a page taller than the screen doesn't stick out past the box. A separate
+    // animation: clip-path runs on the main thread, and in the same animation it would hold the turn back there too
+    const oc = `inset(${top}px 0 ${Math.max(out.offsetHeight - top - vh, 0)}px 0)`, nc = `inset(0 0 ${Math.max(inc.offsetHeight - vh, 0)}px 0)`;
+    const opt = { timeline: new ViewTimeline({ subject: inc, inset: '0px' }), rangeStart: `entry ${S}px`, rangeEnd: 'entry 100%', fill: 'none', easing: 'linear' };
+    turns[i] = [out.animate(o, opt), inc.animate(n, opt), out.animate({ clipPath: [oc, oc] }, opt), inc.animate({ clipPath: [nc, nc] }, opt)];
+  };
+  // the box is as big as the screen, so near the start and end of a turn a face is seen from inside the box, mirrored:
+  // a band of the next page at the bottom, of the last one at the top. A real box hides its inside, so hide each back
+  const all = () => {
+    faces.forEach(f => { f.style.transformOrigin = on.matches ? '50% 0' : ''; f.style.backfaceVisibility = f.style.webkitBackfaceVisibility = on.matches ? 'hidden' : ''; });
+    faces.slice(1).forEach((_, i) => build(i));
+  };
+  // a new direction for every crossing: once the page is at rest, re-deal the turns it isn't inside
+  let idle;
+  addEventListener('scroll', () => {
+    clearTimeout(idle);
+    idle = setTimeout(() => faces.slice(1).forEach((f, i) => {
+      const q = (scrollY - f.offsetTop + innerHeight) / innerHeight;
+      if (!(q > 0 && q < 1)) build(i, true);
+    }), 250);
+  }, { passive: true });
+  let raf = 0;
+  const ro = new ResizeObserver(() => raf ||= requestAnimationFrame(() => { raf = 0; all(); })); // a page changed size: rebuild, same directions
+  faces.forEach(f => ro.observe(f));
+  on.addEventListener('change', all);
+  all();
+}
+</script>
 <script type="module" src="venom-button.js?v=20261209-white5"></script>
 </body>
 </html>
