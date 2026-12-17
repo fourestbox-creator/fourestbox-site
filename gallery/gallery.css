@@ -12,7 +12,7 @@
 }
 * { box-sizing: border-box; margin: 0; }
 html { background: var(--bg); color-scheme: dark; }
-body { background: var(--bg); color: var(--fg); font: 400 17px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+body { background: var(--bg); color: var(--fg); font: 400 17px/1.5 var(--font); -webkit-font-smoothing: antialiased; overflow-x: clip; } /* never scrolls sideways */
 img { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
 h1, h2 { font-weight: 500; letter-spacing: -.02em; line-height: 1.05; }
@@ -44,7 +44,7 @@ em { font-style: normal; color: var(--accent); }
 .pl-n { color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
 .pl-txt h2 { font-size: clamp(36px, 4.4vw, 64px); }
 .pl-txt p { color: var(--muted); max-width: 30ch; }
-.pl-go { color: var(--fg); font-size: 15px; border-bottom: 1px solid var(--line); justify-self: start; padding-bottom: 4px; transition: border-color .3s; }
+.pl-go { white-space: nowrap; color: var(--fg); font-size: 15px; border-bottom: 1px solid var(--line); justify-self: start; padding-bottom: 4px; transition: border-color .3s; }
 .pl a:hover .pl-go { border-color: var(--accent); }
 
 /* a piece page: the photo you opened, then the piece in its own frame style */
@@ -66,7 +66,7 @@ em { font-style: normal; color: var(--accent); }
 .ph:hover img { transform: scale(1.03); }
 .arch { border-radius: 999px 999px var(--r) var(--r); }
 .round { border-radius: 50%; }
-.case { background: #020202; border: 1px solid var(--line); }
+.case { background: #020202; /* matches the photo's own black, so the glass has no visible edge */ border: 1px solid var(--line); }
 .case img { object-fit: contain; }
 .mat { padding: clamp(10px, 1.1vw, 18px); background: #1d1e1b; border: 1px solid var(--line); border-radius: 6px; }
 .mat img { border-radius: 2px; }

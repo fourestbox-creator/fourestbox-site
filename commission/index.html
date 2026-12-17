@@ -7,6 +7,16 @@
 <meta name="description" content="Tell Anuj about your space. A private conversation about a living piece, from tabletop forests to architectural commissions.">
 <meta name="theme-color" content="#0f100e">
 <meta name="robots" content="noindex">
+<link rel="canonical" href="https://fourestbox.com/commission/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="fourestbox">
+<meta property="og:title" content="fourestbox · Private enquiry">
+<meta property="og:description" content="Tell Anuj about your space. A private conversation about a living piece, from tabletop forests to architectural commissions.">
+<meta property="og:url" content="https://fourestbox.com/commission/">
+<meta property="og:image" content="https://fourestbox.com/brand/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 @font-face { font-family: Lufga; src: url(../studio/fonts/Lufga-Regular.otf) format("opentype"); font-weight: 400; font-display: swap; }
 @font-face { font-family: Lufga; src: url(../studio/fonts/Lufga-Medium.otf) format("opentype"); font-weight: 500; font-display: swap; }
@@ -14,7 +24,7 @@
      Spacing steps: 8 · 12 · 16 · 20 · 32 · 48 · 72. Type: 12 label · 13 small · 15–16 body · 20–23 note · 28–44 question. */
   :root {
     --bg: #0f100e; --fg: #f6f4ee; --muted: #b5b4af; --accent: #efd9a6; --soft: rgb(246 244 238 / .8); --line: rgb(246 244 238 / .26); --faint: rgb(246 244 238 / .13); --warn: #efd9a6;
-    --font: Lufga, "Helvetica Neue", system-ui, sans-serif;
+    --font: Lufga, "Google Sans", system-ui, sans-serif;
     --frame: 1760px; --gutter: clamp(40px, 4vw, 80px);
     --ease: cubic-bezier(.22, 1, .36, 1);
   }
@@ -23,17 +33,17 @@
   .label { font: 500 12px/1 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   .frame { width: min(var(--frame), 100% - 2 * var(--gutter)); margin-inline: auto; }
   html { background: var(--bg); color-scheme: dark; }
-  body { -webkit-font-smoothing: antialiased; }
+  body { -webkit-font-smoothing: antialiased; overflow-x: clip; } /* never scrolls sideways */
   a { color: inherit; text-decoration: none; }
   h1, h2, h3 { font-weight: 500; }
-  :focus-visible { outline: 1px solid var(--fg); outline-offset: 4px; border-radius: 4px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; } /* the same ring as every other page */
 
   .stage { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; isolation: isolate; overflow-anchor: none; }
   .bg { position: absolute; inset: 0; z-index: -1; animation: drift 44s ease-in-out infinite alternate; }
   .bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; filter: blur(3px) saturate(.85); transition: opacity 1.8s ease; }
   .bg img.on { opacity: .34; }
   .stage.intro .bg img.on, .stage.review .bg img.on { opacity: .5; }
-  .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(15 16 14 / .9), rgb(15 16 14 / .72)); }
+  .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(15 16 14 / .9), rgb(15 16 14 / .87) 25%, rgb(15 16 14 / .81) 50%, rgb(15 16 14 / .75) 75%, rgb(15 16 14 / .72)); }
   @keyframes drift { from { transform: scale(1.05); } to { transform: scale(1.12); } }
 
   .top { position: fixed; background: rgb(15 16 14 / .85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--faint); inset: 0 0 auto; z-index: 5; height: 88px; display: flex; align-items: center; }
@@ -88,13 +98,14 @@
   .opts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
   .opt, .btn {
     font: 500 15px/1.25 var(--font); color: var(--fg); text-align: left;
-    padding: 14px 22px; border-radius: 999px; border: 1px solid var(--line); background: rgb(0 0 0 / .24); backdrop-filter: blur(6px);
+    padding: 14px 22px; border-radius: 999px; border: 1px solid var(--line); background: rgb(15 16 14 / .28); backdrop-filter: blur(6px);
     cursor: pointer; transition: border-color .4s, background .4s, color .4s, transform .5s var(--ease);
   }
   .opt:hover, .btn:hover { border-color: var(--fg); }
   .opt:active, .btn:active { transform: scale(.98); }
   .opt[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
   .btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .btn { white-space: nowrap; } /* a button label never breaks onto two lines */
   a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; min-height: 48px; }
   .btn[disabled] { opacity: .5; cursor: default; }
   .hint { margin-top: 16px; color: var(--muted); font-size: 14px; } .hint:empty { display: none; }
@@ -138,11 +149,11 @@
   .scale .legend { margin: 0 0 10px; }
   .segs { display: flex; gap: 6px; align-items: end; margin-top: 12px; }
   .opt.seg { flex: 1 1 0; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; backdrop-filter: none; display: grid; gap: 12px; font-size: 14px; color: var(--soft); }
-  .seg i { display: block; height: 44px; border-radius: 8px; border: 1px solid var(--line); background: rgb(0 0 0 / .24); transition: background .4s, border-color .4s; }
+  .seg i { display: block; height: 44px; border-radius: 8px; border: 1px solid var(--line); background: rgb(15 16 14 / .28); transition: background .4s, border-color .4s; }
   .seg:hover i { border-color: var(--fg); }
   .opt.seg[aria-pressed="true"] { color: var(--fg); } .seg[aria-pressed="true"] i { background: var(--fg); border-color: var(--fg); }
   .seg small { margin-top: 2px; font-size: 12px; }
-  @media (max-width: 620px) { .opt.seg { font-size: 12.5px; } .seg small { font-size: 11px; } }
+  @media (max-width: 620px) { .opt.seg { font-size: 13px; } .seg small { font-size: 12px; } }
 
   /* heard: six sources in two columns. space and reach: small groups under their own labels */
   .chips { display: grid; grid-template-columns: repeat(2, 1fr); }
@@ -167,6 +178,7 @@
     transition: background-size .7s var(--ease);
   }
   .field input:focus, .field textarea:focus { background-size: 100% 1px, 100% 1px; }
+  .field input:focus-visible, .field textarea:focus-visible { background-image: linear-gradient(var(--accent), var(--accent)), linear-gradient(var(--line), var(--line)); background-size: 100% 2px, 100% 1px; } /* keyboard focus: a 2px Butter line, like the ring elsewhere */
   .field ::placeholder { color: rgb(246 244 238 / .3); }
   .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 0 32px; }
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 32px; }
@@ -203,7 +215,7 @@
     .opts { gap: 8px; }
     .rowopt { padding: 14px; gap: 14px; }
     .rowopt b { font-size: 15px; }
-    .rowopt small { font-size: 12px; }
+    .rowopt small { font-size: 13px; }
     .note { max-width: none; }
     .letter { font-size: 18px; }
   }
@@ -300,10 +312,10 @@
         <p class="ff-lede">Living forests, built by hand and run by quiet automation.</p>
         <nav class="ff-links" aria-label="Footer">
           <div><h3>Explore</h3><ul><li><a href="../studio/">The studio</a></li><li><a href="../gallery/">Gallery</a></li></ul></div>
-          <div><h3>Studio</h3><ul><li><a href="../studio/#manifesto">Beliefs</a></li><li><a href="../commission/">Private enquiry</a></li></ul></div>
+          <div><h3>Studio</h3><ul><li><a href="../studio/#grow">Beliefs</a></li><li><a href="../commission/">Private enquiry</a></li></ul></div>
           <div><h3>Contact</h3><ul><li><a href="mailto:fourestbox@gmail.com">Email</a></li><li><a href="https://wa.me/919990441525" target="_blank" rel="noopener noreferrer">WhatsApp</a></li></ul></div>
         </nav>
-        <a class="ff-go" href="../commission/">Enquire</a>
+        <a class="ff-go" href="../commission/">Begin an enquiry</a>
       </div>
       <div class="ff-brand"><a href="../studio/" aria-label="fourestbox, back to the studio"><img src="../brand/wordmark-light.svg" alt="fourestbox"></a><img class="ff-mark" src="../brand/mark-tight.svg" alt=""></div>
       <div class="ff-legal"><span>© 2026 fourestbox. By introduction and private enquiry.</span></div>
@@ -597,7 +609,7 @@
       + `<div class="opts cards" data-g="channel" data-in>${CHANNEL.map(o => B(o, a.channel, 'card mini', I(o[0]) + `<span>${o[1]}</span>`)).join('')}</div>
       <div id="detail">${contactField()}</div><p class="label group" data-in>A good time</p>` + pills(TIME, a.time, 'time') + hintLine + foot('Continue'),
     [REVIEW]: () => `<h2 tabindex="-1" data-in>Your note, ready to send.</h2><p class="sub" data-in>Touch any underlined words to edit. Choose email or WhatsApp to open your note, then send it there.</p>
-      <div class="row" data-in><a class="btn primary" href="${emailHref()}">Email enquiry ↗</a><a class="btn" href="${whatsappHref()}" target="_blank" rel="noopener noreferrer">WhatsApp enquiry ↗</a></div>
+      <div class="row" data-in><a class="btn primary" href="${emailHref()}">Open in email ↗</a><a class="btn" href="${whatsappHref()}" target="_blank" rel="noopener noreferrer">Open in WhatsApp ↗</a></div>
       <p class="hint" data-in>Email goes to ${EMAIL}. WhatsApp goes to +91 99904 41525. We reply within two working days.</p>
       <div class="row" data-in><button type="button" class="link" data-copy>Copy note</button><button type="button" class="link" data-back>Back</button></div>` + hintLine,
 
