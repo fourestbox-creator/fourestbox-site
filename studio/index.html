@@ -613,14 +613,18 @@ body > footer { padding-block: 96px 40px; border-top: 1px solid var(--line); }
 .wordmark img, img.wordmark { display: block; height: 32px; width: auto; } .legal img.wordmark, footer img.wordmark { height: 24px; opacity: .6; } .logo-mark { width: 48px; height: 48px; } @media (max-width: 680px) { .site-nav .wordmark img { height: 26px; } }
 </style>
 <style>
-/* preloader: the studio's pieces come up on a dark screen, then it dives into the moss that opens the film.
-   First visit of a session only; skipped with reduced motion. */
-.pre { position: fixed; inset: 0; z-index: 100; background: #0f100e; overflow: hidden; display: grid; place-items: center; }
-.pre-grid { display: grid; grid-template-columns: repeat(5, var(--t)); gap: var(--pg); --t: 19vw; --pg: 1.6vw; transform-origin: 50% 50%; }
-.pre-grid i { aspect-ratio: 16 / 10; border-radius: 6px; background: #191a17 center / cover; opacity: 0; scale: .86; transition: opacity .5s, scale .7s cubic-bezier(.2, .7, .2, 1); }
-.pre-grid i.on { opacity: 1; scale: 1; }
-.pre-grid i:nth-child(8) { background-image: url(../zoom/img/macro.webp); }
-@media (max-aspect-ratio: 1/1) { .pre-grid { --t: 34vw; --pg: 3vw; } }
+/* preloader: the closing frame of the film, quietly. The mark draws up, the name and what we make settle in,
+   and a hairline fills left to right as the page loads. First visit of a session only; skipped with reduced motion. */
+.pre { position: fixed; inset: 0; z-index: 100; background: #0f100e; display: grid; place-items: center; }
+.pre-in { display: grid; justify-items: center; text-align: center; width: min(560px, 84vw); }
+.pre-mark { width: clamp(44px, 4.4vw, 60px); opacity: 0; translate: 0 10px; animation: pre-up .9s cubic-bezier(.22, 1, .36, 1) .1s forwards; }
+.pre-word { width: clamp(200px, 22vw, 300px); margin-top: clamp(20px, 2.6vw, 30px); opacity: 0; animation: pre-in 1.1s ease .45s forwards; }
+.pre-offers { margin-top: 16px; font-size: clamp(11px, .8vw, 12px); font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: rgba(246, 244, 238, .6); opacity: 0; animation: pre-in 1s ease .8s forwards; }
+.pre-bar { position: relative; width: min(320px, 60vw); height: 1px; margin-top: clamp(36px, 5vh, 56px); background: rgba(246, 244, 238, .14); opacity: 0; animation: pre-in .8s ease 1s forwards; }
+.pre-bar i { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); background: var(--accent, #efd9a6); }
+.pre-pc { margin-top: 12px; font-size: 12px; font-weight: 500; letter-spacing: .08em; font-variant-numeric: tabular-nums; color: rgba(246, 244, 238, .5); opacity: 0; animation: pre-in .8s ease 1s forwards; }
+@keyframes pre-up { to { opacity: 1; translate: none; } }
+@keyframes pre-in { to { opacity: 1; } }
 html.preloading { overflow: hidden; }
 </style>
 <link rel="stylesheet" href="../brand/finale.css">
@@ -645,29 +649,44 @@ html.preloading { overflow: hidden; }
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "ProfessionalService", "@id": "https://fourestbox.com/#studio", "name": "fourestbox", "url": "https://fourestbox.com/studio/", "image": "https://fourestbox.com/brand/share.jpg", "logo": "https://fourestbox.com/brand/mark-light.svg", "description": "Private studio designing and building naturalistic living landscapes for luxury homes and commercial spaces in India.", "founder": {"@type": "Person", "name": "Anuj Thakur"}, "foundingDate": "2020", "priceRange": "₹₹₹₹", "areaServed": {"@type": "Country", "name": "India"}, "knowsAbout": ["Paludarium", "Terrarium", "Vivarium", "Moss wall", "Living wall", "Vertical garden", "Biophilic design", "Luxury interior landscaping", "Indoor pond", "Koi pond", "Indoor waterfall", "Natural swimming pool", "Natural pond", "Terrace garden", "Landscape design", "Rainforest landscape", "Arid landscape"], "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Bespoke paludariums and terrariums"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Moss and living walls"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Indoor ponds and waterfalls"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Natural swimming pools"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Terrace and estate landscapes"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Care and maintenance"}}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Will it die when we travel?", "acceptedAnswer": {"@type": "Answer", "text": "No. Light, mist and air run on their own, and sensors tell us before the plants feel anything."}}, {"@type": "Question", "name": "Who will look after it?", "acceptedAnswer": {"@type": "Answer", "text": "We do. Your staff never needs to water, prune or guess. Care visits are part of the work."}}, {"@type": "Question", "name": "Leaks, smells, mosquitoes?", "acceptedAnswer": {"@type": "Answer", "text": "Sealed glass, moving water, engineer-checked slabs and backup power. Built for the monsoon, not a showroom."}}, {"@type": "Question", "name": "Will it look like everyone else’s?", "acceptedAnswer": {"@type": "Answer", "text": "It can’t. Each piece is drawn for one room and grown by hand. No two forests are alike."}}, {"@type": "Question", "name": "Will people know it’s our home?", "acceptedAnswer": {"@type": "Answer", "text": "Only your guests. An NDA comes first, and your home never appears in our work."}}]}]}</script>
 </head>
 <body>
-<div class="pre" aria-hidden="true"><div class="pre-grid"><i style="background-image:url(img/pre/01.webp)"></i><i style="background-image:url(img/pre/02.webp)"></i><i style="background-image:url(img/pre/03.webp)"></i><i style="background-image:url(img/pre/04.webp)"></i><i style="background-image:url(img/pre/05.webp)"></i><i style="background-image:url(img/pre/06.webp)"></i><i style="background-image:url(img/pre/07.webp)"></i><i></i><i style="background-image:url(img/pre/08.webp)"></i><i style="background-image:url(img/pre/09.webp)"></i><i style="background-image:url(img/pre/10.webp)"></i><i style="background-image:url(img/pre/11.webp)"></i><i style="background-image:url(img/pre/12.webp)"></i><i style="background-image:url(img/pre/13.webp)"></i><i style="background-image:url(img/pre/14.webp)"></i></div></div>
+<div class="pre" aria-hidden="true"><div class="pre-in">
+  <img class="pre-mark" src="../brand/mark-tight.svg" alt="">
+  <img class="pre-word" src="../brand/wordmark-light.svg" alt="">
+  <p class="pre-offers">Paludariums · Natural ponds · Landscapes · Terrariums</p>
+  <div class="pre-bar"><i></i></div>
+  <p class="pre-pc">0%</p>
+</div></div>
 <script>
-// The film waits for this: it starts the moment the preloader has dived into its first frame.
+// The film waits for this: it starts the moment the loader has faded.
 window.preloaded = new Promise(done => {
   const pre = document.querySelector('.pre');
   if (sessionStorage.fbPre || matchMedia('(prefers-reduced-motion: reduce)').matches) { pre.remove(); return done(); }
   sessionStorage.fbPre = 1;
   document.documentElement.classList.add('preloading');
-  const tiles = [...pre.querySelectorAll('i')], t0 = performance.now();
-  tiles.map((t, i) => [t, Math.random()]).sort((a, b) => a[1] - b[1]).forEach(([t], i) => setTimeout(() => t.classList.add('on'), 120 + i * 70));
-  // hold at least 2.2 s, until the page has loaded, and never longer than 7 s
-  const loaded = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r));
-  const wait = ms => new Promise(r => setTimeout(r, ms));
-  Promise.race([Promise.all([loaded, wait(2200)]), wait(7000)]).then(() => {
-    const c = tiles[7].getBoundingClientRect(), s = Math.max(innerWidth / c.width, innerHeight / c.height) * 1.02;
-    const grid = pre.querySelector('.pre-grid');
-    grid.animate([{ transform: 'scale(1)' }, { transform: `scale(${s})` }], { duration: 1300, easing: 'cubic-bezier(.7, 0, .2, 1)', fill: 'forwards' });
-    pre.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, delay: 1050, fill: 'forwards' }).finished.then(() => {
+  const bar = pre.querySelector('.pre-bar'), pc = pre.querySelector('.pre-pc'), t0 = performance.now();
+  // progress: the page's eager images and its fonts, counted as they arrive; held under 100 until the page has fully loaded
+  let loaded = false, shown = 0;
+  addEventListener('load', () => loaded = true); if (document.readyState === 'complete') loaded = true;
+  const real = () => {
+    const ims = [...document.images].filter(i => i.loading !== 'lazy');
+    const got = ims.filter(i => i.complete).length + (document.fonts.status === 'loaded' ? 1 : 0);
+    return loaded ? 1 : Math.min(.92, got / (ims.length + 1));
+  };
+  const tick = () => {
+    const age = performance.now() - t0, aim = Math.min(real(), age / 1600); // never faster than 1.6 s, so it reads
+    shown += (aim - shown) * .12;
+    if (aim === 1 && shown > .995) shown = 1;
+    bar.style.setProperty('--p', shown.toFixed(4)); pc.textContent = Math.round(shown * 100) + '%';
+    if (shown < 1 && age < 7000) return requestAnimationFrame(tick);
+    bar.style.setProperty('--p', 1); pc.textContent = '100%';
+    pre.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, delay: 250, easing: 'ease', fill: 'forwards' }).finished.then(() => {
       pre.remove(); document.documentElement.classList.remove('preloading');
     });
-    setTimeout(done, 1050); // the film starts under the last of the fade
-  });
+    setTimeout(done, 450); // the film starts under the fade
+  };
+  requestAnimationFrame(tick);
 });
+
 </script>
 
 <!-- 0. film: scroll pulls the camera back from moss to the paludarium in a room.
@@ -676,8 +695,9 @@ window.preloaded = new Promise(done => {
   <a class="wordmark" href="#"><img src="../brand/lockup-light.svg" alt="fourestbox"></a>
   <div class="links">
     <a href="#grow">Beliefs</a>
-    <a href="#grow">Promises</a>
-    <a href="#styles">Worlds</a>
+    <a href="#styles">Two worlds</a>
+    <a href="#journey">The journey</a>
+    <a href="#note">A note</a>
     <a href="../gallery/">Gallery</a>
   </div>
   <a class="venom-btn" href="../commission/">Private enquiry</a>
