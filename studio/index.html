@@ -353,6 +353,8 @@ body > footer { padding-block: 96px 40px; border-top: 1px solid var(--line); }
 /* what we believe: in place of the heading, at its size, one line at a time; the promises below stay still */
 .grow .b-say { font-size: min(clamp(36px, 4.4vw, 60px), 6.4vh); font-size: min(clamp(36px, 4.4vw, 60px), 6.4svh); font-weight: 500; max-width: 17ch; }
 .grow .b-sub { margin-top: 20px; max-width: 34ch; font-size: 17px; }
+.grow-inner { grid-template-columns: minmax(0, 640px); } /* the handwritten lines are long: keep the column the promises' width, on the right */
+.grow .f-was { font-size: min(clamp(40px, 4.6vw, 66px), 6.8vh); font-size: min(clamp(40px, 4.6vw, 66px), 6.8svh); max-width: 15ch; }
 /* what you get: four short promises in a 2 x 2 under the tagline */
 .offer { list-style: none; padding: 0; margin-top: clamp(28px, 6vh, 64px); margin-top: clamp(28px, 6svh, 64px); max-width: 640px; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 4vh, 40px) 48px; gap: clamp(20px, 4svh, 40px) 48px; }
 .offer img { display: block; width: clamp(40px, 5.5vh, 56px); width: clamp(40px, 5.5svh, 56px); height: auto; filter: invert(1); opacity: .92; } /* Flaticon PNGs are black: turned white */
@@ -389,23 +391,36 @@ body > footer { padding-block: 96px 40px; border-top: 1px solid var(--line); }
   .note .sign { padding-top: 18px; }
   .note .sig { font-size: 40px; }
 }
-/* what we believe: one sentence at one size. Every line starts with the handwritten "We believe"; only the one
-   on screen shows it, so it never moves while the words after it change */
+/* page 2, "you'd think… / it is…": each line opens on the visitor's assumption, handwritten, then turns over like a card
+   to what it really is, and its quiet line fades in under it. One line on screen at a time */
 .b-say, .b-sub { text-shadow: 0 2px 28px rgba(15, 16, 14, .75); }
 .b-lines { display: grid; }
-.b-line { grid-area: 1 / 1; }
-.b-say { font-size: clamp(34px, min(4.6vw, 7.4vh), 84px); font-size: clamp(34px, min(4.6vw, 7.4svh), 84px);   /* by width or height, whichever is tighter */ line-height: 1.06; letter-spacing: -.035em; }
-.b-ph { font-family: "Hijrnotes", cursive; letter-spacing: 0; color: var(--accent); line-height: 0; visibility: hidden; position: relative; top: .4em; } /* line-height 0: its tall strokes must not push the first line down */
-.b-line.on .b-ph { visibility: visible; }
-.b-say { max-width: 19ch; font-weight: 400; }
-.b-say .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .1em; margin-bottom: -.1em; }
-.b-say .w > span { display: inline-block; translate: 0 120%; transition: translate .6s cubic-bezier(.22, 1, .36, 1) calc(var(--d) * 25ms); }
-.b-line.on .w > span { translate: none; transition-delay: calc(250ms + var(--d) * 45ms); }
-.b-line.past .w > span { translate: 0 -120%; }
-.b-line:not(.on, .past) .w > span { transition: none; } /* the reset from above back to below is instant, or the old words slide back down through the line */
-.b-sub { margin-top: 32px; max-width: 46ch; font-size: 20px; color: var(--muted); opacity: 0; transition: opacity .5s; }
-.b-line.on .b-sub { opacity: 1; transition-delay: .6s; }
+.b-line { grid-area: 1 / 1; opacity: 0; }
+.b-line.on { opacity: 1; }
+.b-line.past { opacity: 1; animation: f-out .5s ease forwards; }
+.f-flip { display: grid; perspective: 900px; }
+.f-flip > * { grid-area: 1 / 1; align-self: start; backface-visibility: hidden; transform-origin: 50% 50%; }
+.f-was { font-family: "Hijrnotes", cursive; font-weight: 400; letter-spacing: 0; line-height: 1.15; color: var(--accent); opacity: 0; text-shadow: 0 2px 28px rgba(15, 16, 14, .75); }
+.b-say { line-height: 1.06; letter-spacing: -.035em; max-width: 19ch; font-weight: 400; opacity: 0; }
+.b-line.on .f-was { animation: f-was 2.3s cubic-bezier(.4, 0, .2, 1) forwards; }
+.b-line.on .b-say { animation: f-in .8s cubic-bezier(.2, .7, .2, 1) 1.65s forwards; }
+@keyframes f-was { 0% { opacity: 0; transform: translateY(.25em); } 18% { opacity: 1; transform: none; }
+                   70% { opacity: 1; transform: rotateX(0); } 100% { opacity: 0; transform: rotateX(88deg) translateY(-.1em); } }
+@keyframes f-in { from { opacity: 0; transform: rotateX(-88deg); } to { opacity: 1; transform: none; } }
+@keyframes f-out { to { opacity: 0; transform: translateY(-.3em); } }
+.b-line.past .b-say { opacity: 1; }
+.b-sub { margin-top: 32px; max-width: 46ch; font-size: 20px; color: var(--muted); opacity: 0; transition: opacity .6s; }
+.b-line.on .b-sub, .b-line.past .b-sub { opacity: 1; }
+.b-line.on .b-sub { transition-delay: 2.2s; }
 .b-sub b { font-weight: 500; color: var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  .f-was { display: none; }
+  .b-line.on .b-say { animation: none; opacity: 1; }
+  .b-line.on .b-sub { transition: none; }
+}
+@media (max-width: 680px) {
+  .b-sub { font-size: 17px; margin-top: 20px; }
+}
 /* the four steps: small, one under the other, joined by a hairline like a path */
 @media (prefers-reduced-motion: reduce) { .b-say .w > span { transition: none; } }
 @media (max-width: 680px) {
@@ -728,15 +743,15 @@ window.preloaded = new Promise(done => {
 <section class="grow" id="grow" aria-label="What we believe, and what you get">
   <video class="grow-video" src="../about/media/moss-hd.mp4" poster="../about/media/moss-hd-poster.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video>
   <div class="wrap grow-inner">
-    <div class="g-beliefs" aria-roledescription="carousel" aria-label="What we believe">
+    <div class="g-beliefs" aria-roledescription="carousel" aria-label="What it really is">
       <div class="b-lines" aria-live="off">
-        <div class="b-line on"><p class="b-say"><span class="b-ph">We believe</span> <span class="w"><span style="--d:0">a</span></span> <span class="w"><span style="--d:1">plant</span></span> <span class="w"><span style="--d:2">in</span></span> <span class="w"><span style="--d:3">a</span></span> <span class="w"><span style="--d:4">pot</span></span> <span class="w"><span style="--d:5">is</span></span> <span class="w"><span style="--d:6">a</span></span> <span class="w"><span style="--d:7">piece</span></span> <span class="w"><span style="--d:8">of</span></span> <span class="w"><span style="--d:9">nature,</span></span> <span class="w"><span style="--d:10">not</span></span> <span class="w"><span style="--d:11">the</span></span> <span class="w"><span style="--d:12">whole</span></span> <span class="w"><span style="--d:13">of</span></span> <span class="w"><span style="--d:14">it.</span></span></p><p class="b-sub">Nature is soil, water, stone, light and the life between them. We build all of it.</p></div>
-        <div class="b-line"><p class="b-say"><span class="b-ph">We believe</span> <span class="w"><span style="--d:0">a</span></span> <span class="w"><span style="--d:1">room</span></span> <span class="w"><span style="--d:2">can</span></span> <span class="w"><span style="--d:3">hold</span></span> <span class="w"><span style="--d:4">the</span></span> <span class="w"><span style="--d:5">wild,</span></span> <span class="w"><span style="--d:6">if</span></span> <span class="w"><span style="--d:7">it</span></span> <span class="w"><span style="--d:8">is</span></span> <span class="w"><span style="--d:9">built</span></span> <span class="w"><span style="--d:10">to.</span></span></p><p class="b-sub">Moss, ferns, water and stone, living together under your roof.</p></div>
-        <div class="b-line"><p class="b-say"><span class="b-ph">We believe</span> <span class="w"><span style="--d:0">in</span></span> <span class="w"><span style="--d:1">tweezers,</span></span> <span class="w"><span style="--d:2">not</span></span> <span class="w"><span style="--d:3">moulds.</span></span></p><p class="b-sub">Every piece is set by hand, one strand of moss at a time.</p></div>
-        <div class="b-line"><p class="b-say"><span class="b-ph">We believe</span> <span class="w"><span style="--d:0">the</span></span> <span class="w"><span style="--d:1">best</span></span> <span class="w"><span style="--d:2">technology</span></span> <span class="w"><span style="--d:3">is</span></span> <span class="w"><span style="--d:4">the</span></span> <span class="w"><span style="--d:5">kind</span></span> <span class="w"><span style="--d:6">you</span></span> <span class="w"><span style="--d:7">never</span></span> <span class="w"><span style="--d:8">see.</span></span></p><p class="b-sub">Light follows the day. Mist falls on time. You only see what is alive.</p></div>
-        <div class="b-line"><p class="b-say"><span class="b-ph">We believe</span> <span class="w"><span style="--d:0">a</span></span> <span class="w"><span style="--d:1">landscape</span></span> <span class="w"><span style="--d:2">built</span></span> <span class="w"><span style="--d:3">for</span></span> <span class="w"><span style="--d:4">Europe</span></span> <span class="w"><span style="--d:5">won&rsquo;t</span></span> <span class="w"><span style="--d:6">survive</span></span> <span class="w"><span style="--d:7">an</span></span> <span class="w"><span style="--d:8">Indian</span></span> <span class="w"><span style="--d:9">June.</span></span></p><p class="b-sub">Ours are built for heat, monsoon, power cuts and hard water.</p></div>
-        <div class="b-line"><p class="b-say"><span class="b-ph">We believe</span> <span class="w"><span style="--d:0">your</span></span> <span class="w"><span style="--d:1">home</span></span> <span class="w"><span style="--d:2">is</span></span> <span class="w"><span style="--d:3">nobody&rsquo;s</span></span> <span class="w"><span style="--d:4">portfolio.</span></span></p><p class="b-sub">Every commission is under a <b>non-disclosure agreement.</b> The pieces you see on this site are our own studio work. A client&rsquo;s photographs and location are never published.</p></div>
-        <div class="b-line"><p class="b-say"><span class="b-ph">We believe</span> <span class="w"><span style="--d:0">handover</span></span> <span class="w"><span style="--d:1">is</span></span> <span class="w"><span style="--d:2">the</span></span> <span class="w"><span style="--d:3">middle,</span></span> <span class="w"><span style="--d:4">not</span></span> <span class="w"><span style="--d:5">the</span></span> <span class="w"><span style="--d:6">end.</span></span></p><p class="b-sub">Nature keeps growing, so we keep coming back.</p></div>
+        <div class="b-line on"><div class="f-flip"><p class="f-was">You&rsquo;d think it&rsquo;s a plant wall.</p><p class="b-say">A climate, built to hold a forest.</p></div><p class="b-sub">Soil, water, stone and light, engineered before the first leaf goes in.</p></div>
+        <div class="b-line"><div class="f-flip"><p class="f-was">You&rsquo;d think it needs looking after.</p><p class="b-say">Something that looks after itself.</p></div><p class="b-sub">Light follows the day and mist falls on time. Sensors tell us before the plants feel anything.</p></div>
+        <div class="b-line"><div class="f-flip"><p class="f-was">You&rsquo;d think it&rsquo;s made for a showroom.</p><p class="b-say">Made for an Indian June.</p></div><p class="b-sub">Heat, monsoon, power cuts and hard water, all planned for.</p></div>
+        <div class="b-line"><div class="f-flip"><p class="f-was">You&rsquo;d think it&rsquo;s d&eacute;cor.</p><p class="b-say">The one thing in the room still growing.</p></div><p class="b-sub">In five years it will look nothing like the day we built it.</p></div>
+        <div class="b-line"><div class="f-flip"><p class="f-was">You&rsquo;d think it comes from a catalogue.</p><p class="b-say">Drawn for one room. Grown by hand.</p></div><p class="b-sub">No two forests are alike.</p></div>
+        <div class="b-line"><div class="f-flip"><p class="f-was">You&rsquo;d think it&rsquo;s ready when you are.</p><p class="b-say">Ready when it has grown in.</p></div><p class="b-sub">Moss and roots take seasons to settle. The sooner it is planted, the sooner it looks as if it was always there.</p></div>
+        <div class="b-line"><div class="f-flip"><p class="f-was">You&rsquo;d think anyone can have one.</p><p class="b-say">A few at a time, under NDA.</p></div><p class="b-sub">Client photographs and locations are never published. Yours begins with a private conversation.</p></div>
       </div>
     </div>
     <ul class="offer" aria-label="What you get">
@@ -1225,19 +1240,25 @@ window.preloaded = new Promise(done => {
 }
 </script>
 <script>
-// what we believe, on How it grows: a new line while it is on screen, each held long enough to read (4 s for the shortest)
+// page 2: a new assumption-to-truth line while it is on screen, each held long enough for its flip and a read
 {
   const sec = document.querySelector('.grow'), ls = sec.querySelectorAll('.b-line');
   let i = 0, timer;
-  // ~4 words a second, never under 4 s: the short lines keep their 4 s, the long ones get up to ~8 s
-  const hold = l => Math.max(4000, 250 * l.textContent.trim().split(/\s+/).length);
+  // the flip takes ~2.2 s, then ~4 words a second to read what it says (never under 4 s)
+  const words = l => (l.querySelector('.b-say').textContent + ' ' + l.querySelector('.b-sub').textContent).trim().split(/\s+/).length;
+  const hold = l => 2200 + Math.max(4000, 250 * words(l));
   const next = () => {
     const was = i; i = (i + 1) % ls.length;
     ls.forEach((l, j) => { l.classList.toggle('on', j === i); l.classList.toggle('past', j === was); });
-    setTimeout(() => ls[was].classList.remove('past'), 900); // back below, ready to tuck in next round
+    setTimeout(() => ls[was].classList.remove('past'), 600);
     timer = setTimeout(next, hold(ls[i]));
   };
-  new IntersectionObserver(([e]) => { clearTimeout(timer); if (e.isIntersecting) timer = setTimeout(next, hold(ls[i])); }, { threshold: .2 }).observe(sec);
+  new IntersectionObserver(([e]) => {
+    clearTimeout(timer);
+    if (!e.isIntersecting) return;
+    const l = ls[i]; l.classList.remove('on'); void l.offsetWidth; l.classList.add('on'); // replay its flip on arrival
+    timer = setTimeout(next, hold(l));
+  }, { threshold: .2 }).observe(sec);
 }
 </script>
 <script>
