@@ -55,6 +55,7 @@ em { font-style: normal; color: var(--accent); }
 .hero-txt h1 { font-size: clamp(44px, 5vw, 80px); text-wrap: balance; }
 .hero-txt p { color: var(--muted); font-size: 19px; max-width: 30ch; }
 .finale { --ff-top: 100px; } /* clears the sticky nav */
+.finale .finale-copy { padding-top: calc(var(--ff-top) + clamp(32px, 5vh, 64px)); } /* the headline starts below the nav once the card has shrunk */
 @media (max-width: 680px) { .finale { --ff-top: 76px; } }
 .back { padding-top: clamp(96px, 9vw, 152px); }
 
