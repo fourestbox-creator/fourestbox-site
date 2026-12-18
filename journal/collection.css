@@ -1,0 +1,286 @@
+#journal-drafts {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  padding-block: 0 clamp(60px, 7vw, 112px);
+  scroll-margin-top: 100px;
+}
+
+.draft-standalone {
+  padding-top: clamp(40px, 7vw, 104px);
+}
+
+.draft-standalone > h1 {
+  margin-bottom: 26px;
+}
+
+.journal-search,
+.journal-search-status {
+  grid-column: 8 / -1;
+  justify-self: end;
+  width: min(100%, var(--journal-intro-width));
+}
+
+.journal-search {
+  margin-bottom: clamp(24px, 3vw, 44px);
+}
+
+.journal-search-field {
+  position: relative;
+}
+
+.journal-search input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 64px 10px 16px;
+  background: #171815;
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font: inherit;
+  font-size: 15px;
+}
+
+.journal-search input::placeholder {
+  color: var(--muted);
+}
+
+.journal-search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.journal-search button {
+  position: absolute;
+  inset: 8px 8px 8px auto;
+  padding-inline: 13px;
+  color: var(--accent);
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.journal-search-status {
+  color: var(--muted);
+  font-size: 15px;
+  margin: -12px 0 20px;
+}
+
+.journal-grid {
+  --card-inset: clamp(18px, 2vw, 30px);
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: var(--gap);
+  list-style: none;
+  padding: 0;
+}
+
+.journal-card {
+  min-width: 0;
+  grid-column: span 2;
+}
+
+.journal-card-3 { grid-column: span 3; }
+.journal-card-5 { grid-column: span 5; }
+
+.journal-card a {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 11px;
+  height: 100%;
+  min-height: 176px;
+  padding: var(--card-inset);
+  padding-bottom: calc(var(--card-inset) + 24px);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--panel);
+}
+
+.journal-card-3 a {
+  min-height: 202px;
+}
+
+.journal-card-5 a {
+  min-height: clamp(218px, 24vw, 310px);
+  background: #23241b;
+  border-color: rgba(239, 217, 166, .24);
+}
+
+.journal-card a:hover,
+.journal-card a:focus-visible {
+  border-color: var(--accent);
+}
+
+.journal-card h2 {
+  font-size: clamp(21px, 1.85vw, 31px);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.journal-card-3 h2 {
+  font-size: clamp(23px, 2.4vw, 38px);
+}
+
+.journal-card-5 h2 {
+  max-width: 20ch;
+  font-size: clamp(30px, 3.9vw, 62px);
+}
+
+.journal-card p,
+.draft-meta,
+.draft-section p {
+  color: var(--muted);
+}
+
+.journal-card p {
+  max-width: 54ch;
+  font-size: clamp(14px, 1.16vw, 17px);
+  line-height: 1.45;
+}
+
+.journal-time {
+  position: absolute;
+  right: var(--card-inset);
+  bottom: var(--card-inset);
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.journal-grid.is-filtered {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+}
+
+.journal-grid.is-filtered .journal-card {
+  grid-column: auto;
+}
+
+.journal-grid.is-filtered .journal-card a {
+  min-height: 192px;
+  background: var(--panel);
+}
+
+.journal-grid.is-filtered .journal-card h2 {
+  font-size: clamp(21px, 1.85vw, 31px);
+}
+
+@media (max-width: 1000px) {
+  .journal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .journal-card {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 680px) {
+  .journal-search,
+  .journal-search-status {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .journal-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .journal-card a,
+  .journal-card-3 a {
+    min-height: 160px;
+  }
+}
+
+.draft-back a,
+.draft-section a {
+  border-bottom: 1px solid var(--line);
+}
+
+.draft-back a:hover,
+.draft-section a:hover {
+  border-color: var(--accent);
+}
+
+.draft-meta {
+  font-size: 15px;
+}
+
+.draft-reader,
+.draft-back {
+  width: min(740px, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+.draft-reader {
+  padding-top: clamp(48px, 7vw, 110px);
+}
+
+.draft-reader header {
+  padding-bottom: clamp(32px, 5vw, 60px);
+}
+
+.draft-reader h1 {
+  font-size: clamp(42px, 6vw, 78px);
+  margin: 14px 0 22px;
+  text-wrap: balance;
+}
+
+.draft-deck {
+  font-size: clamp(19px, 2vw, 24px);
+}
+
+.draft-section {
+  border-top: 1px solid var(--line);
+  padding-block: 26px 34px;
+}
+
+.draft-section h2 {
+  font-size: clamp(28px, 3vw, 40px);
+  margin-bottom: 16px;
+}
+
+.draft-section h3 {
+  font-size: clamp(19px, 2vw, 24px);
+  font-weight: 500;
+  margin-top: 24px;
+  margin-bottom: 8px;
+}
+
+.draft-section p + p {
+  margin-top: 16px;
+}
+
+.draft-table {
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.draft-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.draft-table th,
+.draft-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.draft-existing .lead {
+  grid-column: 1 / -1;
+  max-width: 760px;
+}
+
+.draft-back {
+  padding-block: 20px clamp(56px, 8vw, 112px);
+}
+
+.draft-existing .mark { font-family: "Snell Roundhand", "Apple Chancery", "Segoe Script", cursive; }

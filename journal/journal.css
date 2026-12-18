@@ -56,7 +56,18 @@ main.post, main.jl { -webkit-user-select: text; user-select: text; } /* the word
 .updated { grid-column: 6 / span 7; margin-top: 8px; font-size: 14px; }
 
 /* the journal's index: one row per post, its figure on the left */
-.jl .intro p { grid-column: 7 / span 5; max-width: 40ch; }
+.jl, .draft-standalone { --journal-intro-width: 28rem; }
+.jl .intro h1, .draft-standalone > h1 {
+  font: 400 clamp(60px, 7vw, 112px)/1.15 "Snell Roundhand", "Apple Chancery", "Segoe Script", cursive;
+  letter-spacing: 0;
+}
+.jl .intro p {
+  grid-column: 8 / -1;
+  justify-self: end;
+  width: min(100%, var(--journal-intro-width));
+  max-width: none;
+  text-align: right;
+}
 .posts { list-style: none; padding: 0; display: grid; gap: clamp(64px, 6vw, 112px); }
 .posts a { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); align-items: end; }
 .posts .hl { grid-column: 1 / span 7; }
