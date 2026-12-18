@@ -1,0 +1,10 @@
+# Hostinger (LiteSpeed). One address: https://fourestbox.com
+RewriteEngine On
+
+# fourestbox.in, www.* and plain http all go to https://fourestbox.com
+RewriteCond %{HTTP_HOST} !^fourestbox\.com$ [NC,OR]
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://fourestbox.com%{REQUEST_URI} [L,R=301]
+
+# Hostinger's Git deploy leaves .git in public_html
+RedirectMatch 404 /\.git
