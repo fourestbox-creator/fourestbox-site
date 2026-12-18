@@ -1,0 +1,82 @@
+/* The journal: the about page's frame and type on one 12-column grid, with a Hairline plate where a photo would sit.
+   Every post uses this sheet; a post adds no styles of its own. */
+main.post, main.jl { -webkit-user-select: text; user-select: text; } /* the words may be copied; the photos stay protected */
+.post strong, .jl strong { font-weight: 500; color: var(--fg); }
+@font-face { font-family: "Hijrnotes"; src: url(../studio/fonts/Hijrnotes.ttf) format("truetype"); font-display: swap; }
+
+/* the opening: crumb, headline and answer on the left, the post's one Hairline figure on the right */
+.post .intro { align-items: center; padding-bottom: 32px; }
+.lead { grid-column: 1 / span 6; display: grid; grid-template-columns: 1fr; gap: 28px; align-content: center; }
+.intro .crumb { grid-column: auto; max-width: none; font-size: 15px; color: var(--muted); margin-bottom: 8px; }
+.crumb a { border-bottom: 1px solid var(--line); padding-bottom: 2px; transition: color .2s, border-color .2s; }
+.crumb a:hover { color: var(--fg); border-color: var(--accent); }
+.post .intro h1 { grid-column: auto; font-size: clamp(44px, 4.6vw, 76px); text-wrap: balance; }
+.deck { display: grid; gap: 20px; }
+.intro .deck p { grid-column: auto; color: var(--fg); font-size: clamp(19px, 1.5vw, 23px); line-height: 1.45; max-width: 46ch; }
+.intro .deck .byline { font-size: 15px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+.byline span + span::before { content: " · "; }
+
+/* a Hairline plate: the drawing on the panel colour, its read-out in the corner, its caption under it */
+.hl {
+  --hairline-plate: var(--panel); --hairline-hi: var(--accent);
+  --hairline-edge: rgba(246, 244, 238, .46); --hairline-mid: rgba(246, 244, 238, .26); --hairline-lo: rgba(246, 244, 238, .13);
+  --hairline-stroke: 1;
+  margin: 0;
+}
+.hl .plate { position: relative; border-radius: var(--r); background: var(--panel); overflow: hidden; aspect-ratio: 5 / 4; }
+.hl .hl-stage { position: absolute; inset: 0; aspect-ratio: auto; cursor: crosshair; }
+.hl .hl-read { position: absolute; top: 18px; right: 22px; z-index: 1; font-size: 14px; color: var(--accent); font-variant-numeric: tabular-nums; pointer-events: none; }
+.hl figcaption { margin-top: 14px; font-size: 15px; color: var(--muted); max-width: 52ch; text-wrap: pretty; }
+.hero-hl { grid-column: 7 / span 6; }
+
+/* sections: a handwritten name on a full-width rule; under it the heading on the left, the words on the right. Tighter than the about page: a post is read straight through */
+.sec { padding-top: clamp(72px, 6vw, 112px); display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); align-items: center; }
+.sec h2 { margin-bottom: 24px; text-wrap: balance; }
+.sec .mark { grid-column: 1 / -1; align-self: start; margin: 0 0 clamp(20px, 2.4vw, 40px); padding-top: 20px; border-top: 1px solid var(--line); font: 400 clamp(34px, 2.8vw, 46px)/1 "Hijrnotes", cursive; letter-spacing: 0; color: var(--accent); max-width: none; order: -2; }
+.sec p { color: var(--muted); max-width: 52ch; }
+.sec p + p { margin-top: 16px; }
+.sec a:not(.ff-go) { color: var(--fg); border-bottom: 1px solid var(--line); transition: border-color .2s; }
+.sec a:not(.ff-go):hover { border-color: var(--accent); }
+.sec-h { grid-column: 1 / span 5; align-self: start; }
+.sec-b { grid-column: 7 / span 6; align-self: start; }
+.sec-b p { max-width: 58ch; }
+.txt-l { grid-column: 1 / span 5; }
+.txt-r { grid-column: 7 / span 5; }
+.fig-r { grid-column: 7 / span 6; }
+.fig-l { grid-column: 1 / span 6; }
+.photo { overflow: hidden; border-radius: var(--r); background: var(--panel); aspect-ratio: 3 / 2; }
+.photo img { width: 100%; height: 100%; object-fit: cover; object-position: var(--o, 50% 50%); }
+
+/* questions */
+.faq-h { grid-column: 1 / span 4; align-self: start; }
+.faq { grid-column: 6 / span 7; display: grid; }
+.faq div { padding: 28px 0; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+.faq div:last-child { border-bottom: 1px solid var(--line); }
+.faq h3 { font-size: clamp(20px, 1.6vw, 24px); font-weight: 500; letter-spacing: -.01em; line-height: 1.25; }
+.updated { grid-column: 6 / span 7; margin-top: 8px; font-size: 14px; }
+
+/* the journal's index: one row per post, its figure on the left */
+.jl .intro p { grid-column: 7 / span 5; max-width: 40ch; }
+.posts { list-style: none; padding: 0; display: grid; gap: clamp(64px, 6vw, 112px); }
+.posts a { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); align-items: end; }
+.posts .hl { grid-column: 1 / span 7; }
+.posts .p-txt { grid-column: 9 / span 4; display: grid; gap: 16px; padding-bottom: 8px; }
+.posts h2 { font-size: clamp(28px, 2.6vw, 44px); text-wrap: balance; }
+.posts p { color: var(--muted); max-width: 36ch; }
+.p-meta { font-size: 15px; color: var(--muted); }
+.p-go { justify-self: start; color: var(--fg); font-size: 15px; border-bottom: 1px solid var(--line); padding-bottom: 4px; transition: border-color .3s; }
+.posts a:hover .p-go { border-color: var(--accent); }
+
+@media (max-width: 900px) {
+  .lead, .hero-hl { grid-column: 1 / -1; }
+}
+@media (max-width: 680px) {
+  .post .intro { padding-bottom: 32px; }
+  .intro .deck p { font-size: 18px; }
+  .sec { grid-template-columns: 1fr; padding-top: 56px; gap: 16px; }
+  .txt-l, .txt-r, .fig-r, .fig-l, .sec-h, .sec-b, .faq-h, .faq, .updated { grid-column: 1; }
+    .fig-l { order: 1; } /* on a phone every figure follows its words */
+  .sec h2 { margin-bottom: 20px; }
+  .jl .intro p { grid-column: 1 / -1; }
+  .posts .hl, .posts .p-txt { grid-column: 1 / -1; }
+}
