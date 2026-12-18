@@ -1,10 +1,11 @@
-# Hostinger (LiteSpeed). One address: https://fourestbox.com
+# Hostinger (LiteSpeed). www -> bare domain, http -> https, on whichever domain was asked.
+# ponytail: once fourestbox.com is registered and live, send fourestbox.in to it too.
 RewriteEngine On
 
-# fourestbox.in, www.* and plain http all go to https://fourestbox.com
-RewriteCond %{HTTP_HOST} !^fourestbox\.com$ [NC,OR]
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
 RewriteCond %{HTTPS} off
-RewriteRule ^ https://fourestbox.com%{REQUEST_URI} [L,R=301]
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
 # Hostinger's Git deploy leaves .git in public_html
 RedirectMatch 404 /\.git
